@@ -1,0 +1,95 @@
+{
+ "device": "NVIDIA A100-SXM4-40GB",
+ "models": {
+  "alexnet": {
+   "params_M": 57.069392,
+   "gflops": 0.710167232,
+   "throughput_img_s": 39470.114012980484,
+   "latency_ms": 0.5573749542236328
+  },
+  "resnet18": {
+   "params_M": 11.18472,
+   "gflops": 1.818562048,
+   "throughput_img_s": 17475.151715580647,
+   "latency_ms": 2.277703285217285
+  },
+  "resnet50": {
+   "params_M": 23.540816,
+   "gflops": 4.109497344,
+   "throughput_img_s": 6032.462135232005,
+   "latency_ms": 5.766315460205078
+  },
+  "mobilenetv2": {
+   "params_M": 2.244368,
+   "gflops": 0.312933696,
+   "throughput_img_s": 13074.507347594224,
+   "latency_ms": 5.569591522216797
+  },
+  "vgg19": {
+   "params_M": 139.6468,
+   "gflops": 19.657740288,
+   "throughput_img_s": 2655.975462186537,
+   "latency_ms": 2.093219757080078
+  },
+  "densenet121": {
+   "params_M": 6.970256,
+   "gflops": 2.864539136,
+   "throughput_img_s": 4289.360929690457,
+   "latency_ms": 14.50859546661377
+  },
+  "convnextv2t": {
+   "params_M": 27.8788,
+   "gflops": 4.469681664,
+   "throughput_img_s": 2092.3345631320262,
+   "latency_ms": 7.541594505310059
+  },
+  "effv2s": {
+   "params_M": 20.197984,
+   "gflops": 2.873015616,
+   "throughput_img_s": 5183.860933296152,
+   "latency_ms": 16.808595657348633
+  },
+  "maxvitt": {
+   "params_M": 30.411736,
+   "gflops": 5.420852768,
+   "throughput_img_s": 1881.1785891286165,
+   "latency_ms": 23.71450901031494
+  },
+  "fastvit": {
+   "params_M": 10.572368,
+   "gflops": 1.496872448,
+   "throughput_img_s": 3636.2853342949343,
+   "latency_ms": 10.195178985595703
+  },
+  "deit3s": {
+   "params_M": 21.680656,
+   "gflops": 4.250296704,
+   "throughput_img_s": 7626.741779961195,
+   "latency_ms": 4.869890213012695
+  },
+  "swint": {
+   "params_M": 27.531658,
+   "gflops": 4.508438784,
+   "throughput_img_s": 2797.4402425739804,
+   "latency_ms": 9.369463920593262
+  },
+  "single_scale": {
+   "params_M": 15.908272,
+   "gflops": 3.492633984,
+   "throughput_img_s": 6367.6871648747465,
+   "latency_ms": 4.593329429626465
+  },
+  "dte": {
+   "params_M": 26.678866,
+   "gflops": 4.233094144,
+   "throughput_img_s": 3554.313246171475,
+   "latency_ms": 8.314104080200195
+  },
+  "dte_attn": {
+   "params_M": 27.086675,
+   "gflops": 4.2523904,
+   "throughput_img_s": 3539.245043206312,
+   "latency_ms": 8.576083183288574
+  }
+ }
+}
