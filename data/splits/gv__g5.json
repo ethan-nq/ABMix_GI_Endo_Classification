@@ -1,0 +1,36 @@
+{
+ "classes": [
+  "Accessory tools",
+  "Barrett's esophagus",
+  "Blood in lumen",
+  "Cecum",
+  "Colon diverticula",
+  "Colon polyps",
+  "Colorectal cancer",
+  "Duodenal bulb",
+  "Dyed-lifted-polyps",
+  "Dyed-resection-margins",
+  "Esophagitis",
+  "Gastric polyps",
+  "Gastroesophageal_junction_normal z-line",
+  "Ileocecal valve",
+  "Mucosal inflammation large bowel",
+  "Normal esophagus",
+  "Normal mucosa and vascular pattern in the large bowel",
+  "Normal stomach",
+  "Pylorus",
+  "Resected polyps",
+  "Retroflex rectum",
+  "Small bowel_terminal ileum"
+ ],
+ "scheme": "cv",
+ "note": "duplicate-aware grouped stratified 5-fold (22 classes)",
+ "n": 7930,
+ "per_fold": {
+  "4": 1586,
+  "0": 1586,
+  "1": 1586,
+  "3": 1586,
+  "2": 1586
+ }
+}

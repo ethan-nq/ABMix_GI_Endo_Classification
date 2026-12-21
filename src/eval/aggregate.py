@@ -1,415 +1,472 @@
-"""Collect results (runs/) into LaTeX tables (overleaf/tables/) and a JSON summary (runs/summary.json)."""
-import glob
+"""Collect runs/ into LaTeX tables (runs/tables/*.tex) and runs/summary.json (IMAVIS study).
+
+Run names follow scripts/make_jobs.py:
+  fine-tuning  runs/cls/<ds>_<split>_<init>[_<variant>]_f<k>/{result.json,test_prob.npy,test_y.npy}
+  probes       runs/probe/<name>/result.json
+  pre-training runs/ssl/<name>/log.jsonl
+  cost         runs/bench/bench_a100.json
+Missing runs print as "--", so the tables can be built while the queue is still running.
+Statistics: paired bootstrap of the macro-F1 difference on the pooled test predictions of all folds (same resampled
+images for both methods, 2,000 resamples), and the Wilcoxon signed-rank test over the fold-level differences of all
+test folds of the four endoscopy datasets.
+usage: python src/eval/aggregate.py
+"""
 import json
 import os
-import sys
 
 import numpy as np
-from scipy.stats import ttest_rel
+from scipy.stats import wilcoxon
+from sklearn.metrics import f1_score
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from common.utils import ROOT  # noqa: E402
-
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RUNS = os.path.join(ROOT, "runs")
-T = os.path.join(ROOT, "overleaf", "tables")
+OUT = os.path.join(RUNS, "tables")
+DATA = [("hk_g5_16", 5, "HyperKvasir"), ("kc_vg2", 2, "Kvasir-Capsule"), ("gv_g5", 5, "GastroVision"),
+        ("kv2_g5", 5, "Kvasir v2")]
+PROBE_KEY = {"hk_g5_16": "hk/g5_16", "kc_vg2": "kc/vg2", "gv_g5": "gv/g5", "kv2_g5": "kv2/g5"}
+SSL_ROWS = [("imagenet", "ImageNet (no SSL)"), ("simclr", "SimCLR"), ("mocov3", "MoCo v3"), ("byol", "BYOL"),
+            ("simsiam", "SimSiam"), ("dino", "DINO"), ("intramix", "Intra-image Mixup"),
+            ("mixup", "Inter-image Mixup"), ("abmix", r"\method{} (ours)")]
+FT_ROWS = [r for r in SSL_ROWS if r[0] not in ("simsiam", "intramix")]  # fine-tuned objectives
+LONG_ROWS = [("simclr", "SimCLR"), ("mocov3", "MoCo v3"), ("byol", "BYOL"), ("abmix", r"\method{} (ours)")]
+SUP_ROWS = [("resnet50", "ResNet-50"), ("convnextv2t", "ConvNeXt V2-T"), ("effv2s", "EfficientNetV2-S"),
+            ("swint", "Swin-T"), ("maxvitt", "MaxViT-T"), ("deit3s", "DeiT III-S"), ("fastvit", "FastViT-SA12")]
+ABL_ROWS = [("abmix", r"\method{} (full)"), ("abl_nocf", "w/o temporal pairs"), ("abl_nogate", "w/o semantic gate"),
+            ("abl_noanchor", "w/o balanced anchors"), ("abl_nopartner", "w/o balanced partners"),
+            ("abl_nobal", "w/o any balancing"), ("abl_nomix", "w/o mixing"),
+            ("abl_ratiofix", r"fixed ratio $r=0.5$"), ("abl_gapfix", r"fixed window $\Delta$"),
+            ("abl_pairvideo", "positive: any frame of the video"), ("abl_paircluster", "positive: same cluster")]
 SUMMARY = {}
-
-BASE_NAMES = {"alexnet": "AlexNet", "resnet18": "ResNet-18", "resnet50": "ResNet-50", "mobilenetv2": "MobileNetV2",
-              "vgg19": "VGG-19 (BN)", "densenet121": "DenseNet-121", "convnextv2t": "ConvNeXt V2-T",
-              "effv2s": "EfficientNetV2-S", "maxvitt": "MaxViT-T", "fastvit": "FastViT-SA12", "deit3s": "DeiT III-S",
-              "swint": "Swin-T"}
-SSL_NAMES = {"sim": "SimSiam", "intra": "SimSiam + intra-image Mixup", "byol": "BYOL", "ours": r"\method"}
+RNG = np.random.default_rng(0)
 
 
 def load(path):
     try:
         return json.load(open(path))
-    except Exception:
+    except (OSError, ValueError):
         return None
 
 
-def folds(tag, n=5):
-    """List of per-fold result dicts for runs/cls/<tag>_f{k}; None if any fold is missing."""
-    out = [load(os.path.join(RUNS, "cls", f"{tag}_f{k}", "result.json")) for k in range(n)]
-    return out if all(o is not None for o in out) else None
+def runs(ds, tag, nf):
+    """result.json of every fold of one configuration, or None if any fold is missing."""
+    rs = [load(os.path.join(RUNS, "cls", f"{ds}_{tag}_f{k}", "result.json")) for k in range(nf)]
+    return rs if all(rs) else None
 
 
-def partial(tag, n=5):
-    return [o for o in (load(os.path.join(RUNS, "cls", f"{tag}_f{k}", "result.json")) for k in range(n)) if o]
+def preds(ds, tag, nf):
+    ys, ps = [], []
+    for k in range(nf):
+        d = os.path.join(RUNS, "cls", f"{ds}_{tag}_f{k}")
+        try:
+            ys.append(np.load(os.path.join(d, "test_y.npy")))
+            ps.append(np.load(os.path.join(d, "test_prob.npy")).argmax(1))
+        except OSError:
+            return None
+    return np.concatenate(ys), np.concatenate(ps)
 
 
 def ms(rs, key, scale=100):
     if not rs:
-        return None, None
-    v = np.array([r[key] for r in rs]) * scale
+        return None
+    v = np.array([r[key] for r in rs], float) * scale
     return float(v.mean()), float(v.std(ddof=1)) if len(v) > 1 else 0.0
 
 
-def fmt(m, s=None, d=2, bold=False, under=False):
+def fmt(m, sd=True, bold=False, under=False, d=1):
     if m is None:
         return "--"
-    t = f"{m:.{d}f}" + (rf"{{\scriptsize$\pm${s:.{d}f}}}" if s is not None else "")
-    if bold:
-        t = r"\textbf{" + t + "}"
-    return t
+    s = f"{m[0]:.{d}f}" + (f"$\\pm${m[1]:.{d}f}" if sd else "")
+    return f"\\textbf{{{s}}}" if bold else (f"\\underline{{{s}}}" if under else s)
 
 
-def ptest(a, b, key):
-    if not a or not b or len(a) != len(b) or len(a) < 2:
+def marks(vals):
+    """bold best, underline second of a list of (mean, sd) or None."""
+    ok = sorted({round(v[0], 6) for v in vals if v is not None}, reverse=True)
+    best = ok[0] if ok else None
+    second = ok[1] if len(ok) > 1 else None
+    return [(v is not None and round(v[0], 6) == best, v is not None and round(v[0], 6) == second) for v in vals]
+
+
+def macro_f1(y, p, labels):
+    """macro-F1 over `labels` (same as sklearn f1_score(average='macro', labels=labels), zero_division=0)."""
+    K = int(max(y.max(), p.max(), labels.max())) + 1
+    tp = np.bincount(y[y == p], minlength=K)[labels].astype(float)
+    ny = np.bincount(y, minlength=K)[labels]
+    npred = np.bincount(p, minlength=K)[labels]
+    den = ny + npred
+    return float(np.mean(np.where(den > 0, 2 * tp / np.maximum(den, 1), 0.0)))
+
+
+def boot_diff(ds, a, b, nf, n=2000):
+    """95% CI of macro-F1(a) - macro-F1(b) (percentage points), paired bootstrap on pooled predictions."""
+    pa, pb = preds(ds, a, nf), preds(ds, b, nf)
+    if pa is None or pb is None or len(pa[0]) != len(pb[0]) or not np.array_equal(pa[0], pb[0]):
         return None
-    x, y = np.array([r[key] for r in a]), np.array([r[key] for r in b])
-    if np.allclose(x, y):
-        return 1.0
-    return float(ttest_rel(x, y).pvalue)
+    y, ya, yb = pa[0], pa[1], pb[1]
+    labels = np.unique(y)
+    obs = f1_score(y, ya, average="macro", labels=labels) - f1_score(y, yb, average="macro", labels=labels)
+    ds_ = []
+    for _ in range(n):
+        i = RNG.integers(0, len(y), len(y))
+        ds_.append(macro_f1(y[i], ya[i], labels) - macro_f1(y[i], yb[i], labels))
+    lo, hi = np.percentile(ds_, [2.5, 97.5])
+    return 100 * obs, 100 * lo, 100 * hi
+
+
+def fold_diffs(a, b, key="macro_f1"):
+    out = []
+    for ds, nf, _ in DATA:
+        ra, rb = runs(ds, a, nf), runs(ds, b, nf)
+        if ra is None or rb is None:
+            return None
+        out += [100 * (x[key] - y[key]) for x, y in zip(ra, rb)]
+    return out
+
+
+def wtest(a, b):
+    d = fold_diffs(a, b)
+    if d is None or not any(d):
+        return None
+    return float(np.mean(d)), float(wilcoxon(d).pvalue), int(sum(x > 0 for x in d)), len(d)
 
 
 def fmtp(p):
-    if p is None:
-        return "--"
-    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
-
-
-def rank_marks(vals):
-    """bold for best, underline for second (higher is better); vals may contain None."""
-    v = [x if x is not None else -1e9 for x in vals]
-    order = np.argsort(v)[::-1]
-    best = {int(order[0])} if len(v) else set()
-    second = {int(order[1])} if len(v) > 1 else set()
-    return best, second
+    return "--" if p is None else ("$<$0.001" if p < 1e-3 else f"{p:.3f}")
 
 
 def write(name, lines):
-    os.makedirs(T, exist_ok=True)
-    open(os.path.join(T, name), "w").write("\n".join(lines) + "\n")
+    os.makedirs(OUT, exist_ok=True)
+    open(os.path.join(OUT, name + ".tex"), "w").write("\n".join(lines) + "\n")
+    print(f"--- {name}\n" + "\n".join(lines[-14:]))
 
 
-def probe(name):
-    return load(os.path.join(RUNS, "probe", name, "result.json"))
+def head(caption, label, cols, spec, wide=True, size=r"\small"):
+    env = "table*" if wide else "table"
+    return [rf"\begin{{{env}}}[!t]", rf"\caption{{{caption}}}", rf"\label{{{label}}}", r"\centering" + size,
+            rf"\begin{{tabular}}{{@{{}}{spec}@{{}}}}", r"\toprule", " & ".join(cols) + r" \\", r"\midrule"]
+
+
+def tail(wide=True):
+    return [r"\bottomrule", r"\end{tabular}", r"\end{table*}" if wide else r"\end{table}"]
+
+
+# ------------------------------------------------------------------------------------------------ tables
+def table_ssl_ft():
+    """Fine-tuning macro-F1 per dataset for every pre-training objective (DTE encoder)."""
+    rows, cells = [], []
+    for tag, name in FT_ROWS:
+        cells.append([ms(runs(ds, tag, nf), "macro_f1") for ds, nf, _ in DATA])
+    means = []
+    for c in cells:
+        means.append((float(np.mean([v[0] for v in c])), 0.0) if all(c) else None)
+    cols_marks = [marks([c[j] for c in cells]) for j in range(len(DATA))] + [marks(means)]
+    for i, (tag, name) in enumerate(FT_ROWS):
+        r = [fmt(cells[i][j], bold=cols_marks[j][i][0], under=cols_marks[j][i][1]) for j in range(len(DATA))]
+        r.append(fmt(means[i], sd=False, bold=cols_marks[-1][i][0], under=cols_marks[-1][i][1]))
+        rows.append(f"{name} & " + " & ".join(r) + r" \\")
+        SUMMARY.setdefault("ssl_ft", {})[tag] = {"f1": cells[i], "mean": means[i]}
+    write("ssl_ft", head("Fine-tuning macro-F1 (\\%, mean$\\pm$s.d.\\ over test folds) of the DTE encoder after "
+                         "pre-training with each objective on the same HyperKvasir pool. All runs use the same "
+                         "fine-tuning recipe. Best in bold, second underlined.", "tab:ssl_ft",
+                         ["Pre-training"] + [n for _, _, n in DATA] + ["Mean"], "l" + "c" * (len(DATA) + 1))
+          + rows + tail())
+
+
+def table_long():
+    """20- vs 100-epoch pre-training: fine-tuning macro-F1 per dataset (same recipe, same folds)."""
+    ent = [("imagenet", "ImageNet (no SSL)", "--")]
+    for tag, name in LONG_ROWS:
+        ent += [(tag, name, "20"), (tag + "_e100", "", "100")]
+    cells = [[ms(runs(ds, t, nf), "macro_f1") for ds, nf, _ in DATA] for t, _, _ in ent]
+    means = [(float(np.mean([v[0] for v in c])), 0.0) if all(c) else None for c in cells]
+    mk = [marks([c[j] for c in cells]) for j in range(len(DATA))] + [marks(means)]
+    rows = []
+    for i, (t, name, ep) in enumerate(ent):
+        r = [fmt(cells[i][j], bold=mk[j][i][0], under=mk[j][i][1]) for j in range(len(DATA))]
+        r.append(fmt(means[i], sd=False, bold=mk[-1][i][0], under=mk[-1][i][1]))
+        rows.append(f"{name} & {ep} & " + " & ".join(r) + r" \\")
+        if i == 0:
+            rows.append(r"\midrule")
+        SUMMARY.setdefault("long", {})[t] = {"f1": cells[i], "mean": means[i]}
+    write("long", head("Length of pre-training: fine-tuning macro-F1 (\\%, mean$\\pm$s.d.\\ over test folds) after 20 "
+                       "and 100 epochs of pre-training (1.28 M and 6.4 M sampled images) on the HyperKvasir pool. "
+                       "Best in bold, second underlined.", "tab:long",
+                       ["Pre-training", "Epochs"] + [n for _, _, n in DATA] + ["Mean"], "lc" + "c" * (len(DATA) + 1))
+          + rows + tail())
+
+
+def ssl_last(name, key="knn_f1_hk"):
+    f = os.path.join(RUNS, "ssl", name, "log.jsonl")
+    if not os.path.exists(f):
+        return None
+    v = [json.loads(line).get(key) for line in open(f)]
+    v = [x for x in v if x is not None]
+    return (100 * v[-1], 0.0) if v else None
+
+
+def table_compact():
+    """Compact encoder (DTE-N): ImageNet, own ABMix pre-training, and training against the frozen 100-epoch ABMix
+    DTE network with the ABMix or the BYOL objective; the DTE network itself as reference."""
+    b = bench()["models"]
+    ent = [("imagenet", "DTE", "ImageNet", "enc_dte_v2"),
+           ("abmix_e100", "DTE", r"\method{}", "enc_dte_v2"),
+           ("imagenet_dten", "DTE-N", "ImageNet", "enc_dte_n"),
+           ("abmix_dten_e100", "DTE-N", r"\method{} (EMA target)", "enc_dte_n"),
+           ("abmix_dten_kd_e100", "DTE-N", r"\methodS{}", "enc_dte_n"),
+           ("byol_dten_kd_e100", "DTE-N", r"\methodS{}, BYOL loss", "enc_dte_n")]
+    cells = [[ms(runs(ds, t, nf), "macro_f1") for ds, nf, _ in DATA] for t, _, _, _ in ent]
+    means = [(float(np.mean([v[0] for v in c])), 0.0) if all(c) else None for c in cells]
+    mk = [marks([c[j] for c in cells]) for j in range(len(DATA))] + [marks(means)]
+    rows = []
+    for i, (t, enc, name, key) in enumerate(ent):
+        cost = b.get(key)
+        size = "--" if not cost else f"{cost['params_M']:.1f}"
+        knn = ssl_last(t) if t != "imagenet" and t != "imagenet_dten" else None
+        r = [fmt(cells[i][j], bold=mk[j][i][0], under=mk[j][i][1]) for j in range(len(DATA))]
+        r.append(fmt(means[i], sd=False, bold=mk[-1][i][0], under=mk[-1][i][1]))
+        rows.append(f"{enc} & {size} & {name} & {fmt(knn, sd=False)} & " + " & ".join(r) + r" \\")
+        if i == 1:
+            rows.append(r"\midrule")
+        SUMMARY.setdefault("compact", {})[t] = {"f1": cells[i], "mean": means[i], "knn_f1_monitor": knn}
+    write("compact", head("Compact encoder. DTE-N pre-trained for 100 epochs with \\method{} and its own EMA target, or "
+                          "against the frozen 100-epoch \\method{} DTE network with the \\method{} loss (\\methodS{}) "
+                          "or the BYOL loss. $k$-NN: "
+                          "macro-F1 (\\%) of the pre-training monitor on the training part of HyperKvasir fold~0; "
+                          "other columns: fine-tuning macro-F1 (\\%, mean$\\pm$s.d.\\ over test folds).",
+                          "tab:compact", ["Encoder", "Params (M)", "Pre-training", "$k$-NN"]
+                          + [n for _, _, n in DATA] + ["Mean"], "llcc" + "c" * (len(DATA) + 1),
+                          size=r"\footnotesize")
+          + rows + tail())
+
+
+def table_metrics():
+    """Secondary metrics (mean over datasets of the fold means) for the main initialisations."""
+    keys = [("acc", "Acc."), ("bal_acc", "Bal. acc."), ("macro_f1", "Macro-F1"), ("macro_auroc", "AUROC"),
+            ("macro_auprc", "AUPRC"), ("minority_recall", "Min. recall"), ("minority_f1", "Min. F1")]
+    rows = []
+    sel = [("imagenet", "ImageNet (no SSL)")] + [(t + "_e100", n) for t, n in LONG_ROWS] + \
+          [("imagenet_dten", "DTE-N, ImageNet"), ("abmix_dten_kd_e100", r"DTE-N, \methodS{}")]
+    vals = []
+    for tag, _ in sel:
+        v = []
+        for k, _ in keys:
+            per = [ms(runs(ds, tag, nf), k) for ds, nf, _ in DATA]
+            v.append((float(np.mean([p[0] for p in per])), 0.0) if all(per) else None)
+        vals.append(v)
+    mk = [marks([v[j] for v in vals]) for j in range(len(keys))]
+    for i, (tag, name) in enumerate(sel):
+        if i == 1 + len(LONG_ROWS):
+            rows.append(r"\midrule")
+        rows.append(f"{name} & " + " & ".join(fmt(vals[i][j], sd=False, bold=mk[j][i][0], under=mk[j][i][1])
+                                              for j in range(len(keys))) + r" \\")
+        SUMMARY.setdefault("metrics", {})[tag] = dict(zip([k for k, _ in keys], vals[i]))
+    write("metrics", head("Further metrics (\\%), averaged over the four endoscopy datasets, for the DTE encoder after "
+                          "100 epochs of pre-training and for the compact DTE-N. Min.: minority classes "
+                          "(the third of the classes with the fewest training images).", "tab:metrics",
+                          ["Pre-training"] + [n for _, n in keys], "l" + "c" * len(keys))
+          + rows + tail())
+
+
+def table_stats(suffix="", rows_def=None, out="stats", what=""):
+    """ABMix against each other initialisation: per-dataset bootstrap CI and Wilcoxon over all folds."""
+    rows = []
+    ref = "abmix" + suffix
+    for tag, name in rows_def or FT_ROWS:
+        if tag == "abmix":
+            continue
+        t = tag if tag == "imagenet" else tag + suffix
+        c = []
+        for ds, nf, _ in DATA:
+            b = boot_diff(ds, ref, t, nf)
+            c.append("--" if b is None else f"{b[0]:+.1f} [{b[1]:+.1f}, {b[2]:+.1f}]")
+        w = wtest(ref, t)
+        c += ["--", "--"] if w is None else [f"{w[2]}/{w[3]}", fmtp(w[1])]
+        rows.append(f"{name} & " + " & ".join(c) + r" \\")
+        SUMMARY.setdefault(out, {})[t] = {"wilcoxon": w}
+    write(out, head(what + "Difference in macro-F1 (percentage points) between \\method{} and each other "
+                        "initialisation: observed difference and paired-bootstrap 95\\% confidence interval per "
+                        "dataset; number of test folds (of 17) on which \\method{} is better, and the Wilcoxon "
+                        "signed-rank $p$-value over these folds.", "tab:" + out,
+                        ["\\method{} vs."] + [n for _, _, n in DATA] + ["Folds won", "$p$"], "l" + "c" * (len(DATA) + 2),
+                    size=r"\footnotesize")
+          + rows + tail())
+
+
+def table_probe():
+    rows, cells = [], []
+    names = [("imagenet", "ImageNet (no SSL)")] + SSL_ROWS[1:]
+    names += [(t + "_e100", n + ", 100 ep.") for t, n in LONG_ROWS]
+    names += [("imagenet_dten", "DTE-N, ImageNet"), ("abmix_dten_e100", r"DTE-N, \method{}"),
+              ("abmix_dten_kd_e100", r"DTE-N, \methodS{}")]
+    for tag, _ in names:
+        r = load(os.path.join(RUNS, "probe", tag, "result.json"))
+        c = []
+        for ds, _, _ in DATA:
+            e = (r or {}).get(PROBE_KEY[ds])
+            c += [None if not e else (100 * e["knn_f1"], 100 * e["knn_f1_sd"]),
+                  None if not e else (100 * e["lin_f1"], 100 * e["lin_f1_sd"])]
+        cells.append(c)
+        SUMMARY.setdefault("probe", {})[tag] = r
+    mk = [marks([c[j] for c in cells]) for j in range(2 * len(DATA))]
+    for i, (tag, name) in enumerate(names):
+        if i in (len(SSL_ROWS), len(SSL_ROWS) + len(LONG_ROWS)):
+            rows.append(r"\midrule")
+        rows.append(f"{name} & " + " & ".join(fmt(cells[i][j], sd=False, bold=mk[j][i][0], under=mk[j][i][1])
+                                              for j in range(2 * len(DATA))) + r" \\")
+    sub = " & ".join(["$k$-NN & Lin."] * len(DATA))
+    h = head("Frozen-feature evaluation: macro-F1 (\\%) of a $k$-NN classifier and of logistic regression on the "
+             "features of each pre-trained encoder (mean over test folds). Top: DTE, 20 epochs; middle: DTE, 100 epochs; "
+             "bottom: DTE-N.", "tab:probe",
+             ["Pre-training"] + [f"\\multicolumn{{2}}{{c}}{{{n}}}" for _, _, n in DATA], "l" + "cc" * len(DATA))
+    h.insert(-1, " & " + sub + r" \\")
+    write("probe", h + rows + tail())
 
 
 def bench():
-    b = load(os.path.join(RUNS, "bench", "bench_a100.json"))
-    return b["models"] if b else {}
+    return load(os.path.join(RUNS, "bench", "bench_a100.json")) or {"models": {}}
 
 
-# ---------------------------------------------------------------------------------------------
-def table_main():
-    B = bench()
-    rows = []  # (name, tag, bench key, group)
-    for k, n in BASE_NAMES.items():
-        rows.append((n, f"c16f_{k}_babmix", k, "sup"))
-    rows.append(("DTE (ImageNet)", "c16f_in_babmix", "dte", "sup"))
-    for k in ("sim", "intra", "byol"):
-        rows.append((f"DTE + {SSL_NAMES[k]}", f"c16f_{k}_babmix", "dte", "ssl"))
-    rows.append((r"DTE + \method{} (GAP head)", "c16f_ours_babmix", "dte", "ours"))
-    rows.append((r"DTE + \method{} + attn.\ head (ours, final)", "c16f_ours_attn", "dte_attn", "ours"))
-    keys = ["weighted_p", "weighted_r", "weighted_spec", "weighted_f1", "acc", "macro_f1", "mcc"]
-    data = []
-    for name, tag, bk, grp in rows:
-        rs = folds(tag)
-        data.append((name, tag, bk, grp, rs, {k: ms(rs, k) for k in keys}))
-    marks = {k: rank_marks([d[5][k][0] for d in data]) for k in keys}
-    L = [r"\begin{table*}[!tp]",
-         r"\caption{Classification on HyperKvasir, 16 classes, five-fold cross-validation (mean{\scriptsize$\pm$SD} over the five "
-         r"test folds, \%; final epoch, no test-set selection). The first five metrics are weighted averages, as in "
-         r"earlier HyperKvasir studies; macro-F1 and MCC weight every class equally. All models are fine-tuned with the same recipe "
-         r"(ABMix-FT, 40 epochs). Best in bold. $p$: paired $t$-test of macro-F1 against the final model "
-         r"(DTE + \method{} + attention head) over the five folds.}",
-         r"\label{tab:cls_main}", r"\centering", r"\small", r"\setlength{\tabcolsep}{3.5pt}",
-         r"\resizebox{\textwidth}{!}{%", r"\begin{tabular}{@{}lr ccccc cc c@{}}", r"\toprule",
-         r"Model & Params (M) & Precision (\%) & Recall (\%) & Specificity (\%) & F1 (\%) & Accuracy (\%) & macro-F1 (\%) & MCC ($\times$100) & $p$ \\", r"\midrule"]
-    ref = folds("c16f_ours_attn")
-    prev = None
-    summ = {}
-    for i, (name, tag, bk, grp, rs, m) in enumerate(data):
-        if prev is not None and grp != prev and not (prev == "ssl" and grp == "ours"):
-            L.append(r"\midrule")
-        prev = grp
-        cells = [fmt(*m[k], bold=i in marks[k][0], under=i in marks[k][1]) for k in keys]
-        par = f"{B[bk]['params_M']:.1f}" if bk in B else "--"
-        p = fmtp(ptest(rs, ref, "macro_f1")) if tag != "c16f_ours_attn" else "--"
-        if tag == "c16f_ours_attn":  # final model row is shaded
-            L.append(r"\rowcolor{oursred!10}")
-        L.append(f"{name} & {par} & " + " & ".join(cells) + f" & {p}" + r" \\")
-        summ[tag] = {k: m[k] for k in keys}
-    L += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}"]
-    write("cls_main.tex", L)
-    SUMMARY["cls_main"] = summ
-
-
-def table_ssl():
-    rows = [("ImageNet (no SSL)", "imagenet", "c16f_in_babmix"), ("SimSiam", "sim", "c16f_sim_babmix"),
-            ("SimSiam + intra-image Mixup", "intra", "c16f_intra_babmix"), ("BYOL", "byol", "c16f_byol_babmix"),
-            (r"\method{} (ours)", "ours", "c16f_ours_babmix")]
-    L = [r"\begin{table*}[!tp]",
-         r"\caption{Quality of the pre-trained DeepTokenEncoder (same budget for every objective). Frozen features: $k$-NN "
-         r"and linear probe on the 16-class five-fold split; effective rank (eRank) of the feature matrix, alignment (lower is "
-         r"better), uniformity (lower is better) and cosine silhouette of the 16 classes. Fine-tuned: accuracy and macro-F1 "
-         r"after ABMix-FT fine-tuning. Mean{\scriptsize$\pm$SD} over five folds (\%).}",
-         r"\label{tab:ssl_compare}", r"\centering", r"\small", r"\setlength{\tabcolsep}{3.5pt}",
-         r"\resizebox{\textwidth}{!}{%", r"\begin{tabular}{@{}l cccc cccc cc@{}}", r"\toprule",
-         r" & \multicolumn{4}{c}{Frozen features} & \multicolumn{4}{c}{Diagnostics} & \multicolumn{2}{c}{Fine-tuned} \\",
-         r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-11}",
-         r"Pre-training & $k$-NN acc (\%) & $k$-NN F1 (\%) & Linear acc (\%) & Linear F1 (\%) & eRank & Align. & Unif. & Silh. & Accuracy (\%) & macro-F1 (\%) \\",
-         r"\midrule"]
-    cols = []
-    for name, pn, tag in rows:
-        p = probe(pn)
-        rs = folds(tag)
-        c = [((p[k] * 100, p[k + "_sd"] * 100) if p else (None, None)) for k in ("knn_acc", "knn_f1", "lin_acc", "lin_f1")]
-        c += [((p[k], None) if p else (None, None)) for k in ("eff_rank", "alignment", "uniformity", "silhouette")]
-        c += [ms(rs, "acc"), ms(rs, "macro_f1")]
-        cols.append(c)
-    n = len(cols[0])
-    hib = [True] * 4 + [True, False, False, True] + [True, True]
-    for i, (name, pn, tag) in enumerate(rows):
-        cells = []
-        for j in range(n):
-            vals = [c[j][0] for c in cols]
-            vv = [(v if hib[j] else -v) if v is not None else None for v in vals]
-            b, s = rank_marks(vv)
-            m, sd = cols[i][j]
-            d = 1 if j == 4 else (3 if j in (5, 6, 7) else 2)
-            cells.append(fmt(m, sd, d=d, bold=i in b, under=i in s))
-        L.append(f"{name} & " + " & ".join(cells) + r" \\")
-    L += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}"]
-    write("ssl_compare.tex", L)
-    SUMMARY["ssl_compare"] = {pn: {"probe": probe(pn), "ft_acc": ms(folds(tag), "acc"), "ft_f1": ms(folds(tag), "macro_f1")}
-                              for _, pn, tag in rows}
-
-
-ABL = [
-    ("a", "Cumulative path from intra-image mixing to \\method", [
-        ("intra", "SimSiam + intra-image Mixup (cap $0.5\\rightarrow0.1$)"),
-        ("intra_ema", "+ EMA target network"),
-        ("p_mixfix", "intra $\\rightarrow$ inter-image Mixup, $\\lambda$-weighted targets (fixed cap, uniform)"),
-        ("p_mixcur", "+ easy$\\rightarrow$hard curriculum"),
-        ("p_mixcurbal", "+ cluster-balanced partners"),
-        ("ours", "+ CutMix (Mixup or CutMix) = \\method")]),
-    ("b", "Leave one component out of \\method", [
-        ("ours_noema", "$-$ EMA target (stop-gradient as in SimSiam)"),
-        ("ours_nobal", "$-$ cluster balancing (uniform partners)"),
-        ("ours_fixed", "$-$ curriculum (fixed cap $\\rho=0.5$)"),
-        ("ours_down", "reversed curriculum (hard$\\rightarrow$easy)"),
-        ("ours_cutmix", "CutMix only (no Mixup)"),
-        ("ours_nohw", "$-$ head warm-up"),
-        ("ours_nofbn", "$-$ frozen BN statistics (BN re-estimated on SSL views)")]),
-    ("c", "Reference", [("byol", "BYOL (= \\method{} with $r=0$)"), ("imagenet", "no SSL (ImageNet initialisation)")]),
-]
-
-
-def ft_tag(s):
-    return "c16f_in_babmix" if s == "imagenet" else f"c16f_{s}_babmix"
+def table_sup():
+    """Supervised architectures (ImageNet) vs the DTE encoder with ImageNet and ABMix initialisation, with cost."""
+    b = bench()["models"]
+    ent = [(s, n, s, b.get(s)) for s, n in SUP_ROWS]
+    ent += [("imagenet", "DTE, ImageNet", "enc_dte_v2", b.get("enc_dte_v2")),
+            ("abmix_e100", r"DTE, \method{} (ours)", "enc_dte_v2", b.get("enc_dte_v2")),
+            ("imagenet_dten", "DTE-N, ImageNet", "enc_dte_n", b.get("enc_dte_n")),
+            ("abmix_dten_kd_e100", r"DTE-N, \methodS{} (ours)", "enc_dte_n", b.get("enc_dte_n"))]
+    cells = [[ms(runs(ds, tag, nf), "macro_f1") for ds, nf, _ in DATA] for tag, _, _, _ in ent]
+    mk = [marks([c[j] for c in cells]) for j in range(len(DATA))]
+    means = [(float(np.mean([x[0] for x in c])), 0.0) if all(c) else None for c in cells]
+    mk_mean = marks(means)
+    rows = []
+    for i, (tag, name, _, cost) in enumerate(ent):
+        if i == len(SUP_ROWS):
+            rows.append(r"\midrule")
+        c = [fmt(cells[i][j], bold=mk[j][i][0], under=mk[j][i][1]) for j in range(len(DATA))]
+        c.append(fmt(means[i], sd=False, bold=mk_mean[i][0], under=mk_mean[i][1]))
+        c += ["--"] * 3 if not cost else [f"{cost['params_M']:.1f}", f"{cost['gflops']:.1f}",
+                                          f"{cost['throughput_img_s']:.0f}"]
+        rows.append(f"{name} & " + " & ".join(c) + r" \\")
+        SUMMARY.setdefault("sup", {})[name] = {"f1": cells[i], "cost": cost}
+    write("sup", head("Comparison with supervised architectures (ImageNet initialisation, same fine-tuning recipe) "
+                      "and with the DTE and DTE-N encoders pre-trained for 100 epochs: macro-F1 (\\%), its mean over "
+                      "the four datasets, parameters, GFLOPs for one $224\\times224$ image and inference throughput "
+                      "(images/s, batch 128, bfloat16, one A100).", "tab:sup",
+                      ["Model"] + [n for _, _, n in DATA] + ["Mean", "Params (M)", "GFLOPs", "img/s"],
+                      "l" + "c" * (len(DATA) + 4), size=r"\footnotesize") + rows + tail())
 
 
 def table_ablation():
-    ref = folds("c16f_ours_babmix")
-    refp = probe("ours")
-    L = [r"\begin{table*}[!tp]",
-         r"\caption{Ablation of the pre-training objective (DeepTokenEncoder, ImageNet initialisation, identical budget). "
-         r"$k$-NN and linear F1: frozen features; eRank: effective rank; accuracy and macro-F1: after fine-tuning "
-         r"(16 classes, five folds, mean{\scriptsize$\pm$SD}, \%). $\Delta$: change of macro-F1 with respect to \method; "
-         r"$p$: paired $t$-test over the five folds.}",
-         r"\label{tab:ablation_ssl}", r"\centering", r"\small", r"\setlength{\tabcolsep}{3.5pt}",
-         r"\resizebox{\textwidth}{!}{%", r"\begin{tabular}{@{}l l ccc cc cc@{}}", r"\toprule",
-         r" & Variant & $k$-NN acc (\%) & Linear F1 (\%) & eRank & Accuracy (\%) & macro-F1 (\%) & $\Delta$ (pp) & $p$ \\", r"\midrule"]
-    summ = {}
-    for g, title, items in ABL:
-        L.append(rf"\multicolumn{{9}}{{@{{}}l}}{{\textit{{({g}) {title}}}}} \\")
-        for s, desc in items:
-            p = probe(s)
-            rs = folds(ft_tag(s))
-            f1 = ms(rs, "macro_f1")
-            r0 = ms(ref, "macro_f1")
-            delta = f"{f1[0] - r0[0]:+.2f}" if f1[0] is not None and r0[0] is not None and s != "ours" else "--"
-            pv = fmtp(ptest(rs, ref, "macro_f1")) if s != "ours" else "--"
-            L.append(f" & {desc} & {fmt(p['knn_acc'] * 100 if p else None)} & {fmt(p['lin_f1'] * 100 if p else None)} & "
-                     f"{fmt(p['eff_rank'] if p else None, d=1)} & {fmt(*ms(rs, 'acc'))} & {fmt(*f1)} & {delta} & {pv}" + r" \\")
-            summ[s] = {"knn": p and p["knn_acc"], "lin_f1": p and p["lin_f1"], "erank": p and p["eff_rank"],
-                       "acc": ms(rs, "acc"), "f1": f1, "p": ptest(rs, ref, "macro_f1")}
-        if g != "d":
-            L.append(r"\addlinespace")
-    L += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}"]
-    write("ablation_ssl.tex", L)
-    SUMMARY["ablation_ssl"] = summ
+    ds, nf = "hk_g5_16", 5
+    ref = runs(ds, "abmix", nf)
+    probe_keys = ("hk/g5_16", "kc/vg2", "gv/g5", "kv2/g5")
+    rows = []
+    for k, (tag, name) in enumerate(ABL_ROWS + [("byol", "BYOL (reference)")]):
+        if k == len(ABL_ROWS):
+            rows.append(r"\midrule")
+        f = ms(runs(ds, tag, nf), "macro_f1")
+        mr = ms(runs(ds, tag, nf), "minority_recall")
+        pr = load(os.path.join(RUNS, "probe", tag, "result.json")) or {}
+        e = pr.get("hk/g5_16")
+        knn = None if not e else (100 * e["knn_f1"], 0.0)
+        ok = all(pk in pr for pk in probe_keys)
+        knn_m = (100 * float(np.mean([pr[pk]["knn_f1"] for pk in probe_keys])), 0.0) if ok else None
+        lin_m = (100 * float(np.mean([pr[pk]["lin_f1"] for pk in probe_keys])), 0.0) if ok else None
+        delta = "--"
+        if f and ref and tag != "abmix":
+            delta = f"{f[0] - ms(ref, 'macro_f1')[0]:+.1f}".replace("-0.0", "0.0").replace("+0.0", "0.0")
+        rows.append(f"{name} & {fmt(knn, sd=False)} & {fmt(knn_m, sd=False)} & {fmt(lin_m, sd=False)} & {fmt(f)} & "
+                    f"{delta} & {fmt(mr)} \\\\")
+        SUMMARY.setdefault("ablation", {})[tag] = {"ft_f1": f, "knn_f1": knn, "knn_mean4": knn_m, "lin_mean4": lin_m,
+                                                   "minority_recall": mr}
+    write("ablation", head("Ablation of \\method{} (20 epochs of pre-training). Frozen features: $k$-NN macro-F1 on "
+                           "HyperKvasir, and $k$-NN and linear macro-F1 averaged over the four endoscopy datasets. "
+                           "Fine-tuning on HyperKvasir (grouped five-fold): macro-F1, its change with respect to the "
+                           "full method, and minority recall (\\%). One component is removed or replaced at a time.",
+                           "tab:ablation",
+                           ["Variant", "$k$-NN HK", "$k$-NN mean", "Linear mean", "Fine-tuning F1", "$\\Delta$",
+                            "Min. recall"], "lcccccc", size=r"\footnotesize") + rows + tail())
 
 
-def table_arch():
-    rows = [("Single-scale", "scratch", "--", "a1_scratch", "c16f_a1scratch_babmix", "single_scale"),
-            ("Single-scale", "scratch", "intra-Mixup", "a1_intra", "c16f_a1_intra_babmix", "single_scale"),
-            ("Single-scale", "scratch", r"\method", "a1_ours", "c16f_a1_ours_babmix", "single_scale"),
-            ("DTE", "scratch", r"\method", "a2s_ours", "c16f_a2s_ours_babmix", "dte"),
-            ("DTE", "ImageNet", "--", "imagenet", "c16f_in_babmix", "dte"),
-            ("DTE", "ImageNet", r"\method", "ours", "c16f_ours_babmix", "dte")]
-    B = bench()
-    L = [r"\begin{table}[t]",
-         r"\caption{Encoder and initialisation. Single-scale: hybrid with a convolutional stem and a ViT on one $14\times14$ token grid "
-         r"(Section~\ref{sec:impl}); DTE: DeepTokenEncoder; intra-Mixup: SimSiam with intra-image Mixup. $k$-NN: frozen features; accuracy and macro-F1 after fine-tuning (16 classes, five folds, \%).}",
-         r"\label{tab:ablation_arch}", r"\centering", r"\small", r"\setlength{\tabcolsep}{2.5pt}",
-         r"\resizebox{\columnwidth}{!}{%", r"\begin{tabular}{@{}lllccc@{}}", r"\toprule",
-         r"Encoder & Init. & SSL & $k$-NN & Accuracy & macro-F1 \\", r"\midrule"]
-    summ = {}
-    for enc, init, ssl, pn, tag, bk in rows:
-        p = probe(pn)
-        rs = folds(tag)
-        L.append(f"{enc} ({B[bk]['params_M']:.1f}\\,M) & {init} & {ssl} & {fmt(p['knn_acc'] * 100 if p else None)} & "
-                 f"{fmt(*ms(rs, 'acc'))} & {fmt(*ms(rs, 'macro_f1'))}" + r" \\" if bk in B else
-                 f"{enc} & {init} & {ssl} & {fmt(p['knn_acc'] * 100 if p else None)} & {fmt(*ms(rs, 'acc'))} & "
-                 f"{fmt(*ms(rs, 'macro_f1'))}" + r" \\")
-        summ[tag] = {"knn": p and p["knn_acc"], "acc": ms(rs, "acc"), "f1": ms(rs, "macro_f1")}
-    L += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
-    write("ablation_arch.tex", L)
-    SUMMARY["ablation_arch"] = summ
+def table_backbones():
+    sets = [d for d in DATA if d[0] != "kc_vg2"]
+    b = bench()["models"]
+    rows = []
+    for tag, name, key in (("dten", "DTE-N", "enc_dte_n"), ("r50", "ResNet-50", "enc_resnet50"),
+                           ("vits", "ViT-S/16", "enc_vits16"), ("", "DTE", "enc_dte_v2")):
+        cost = b.get(key)
+        for init, iname in (("imagenet", "ImageNet"), ("byol", "BYOL"), ("abmix", r"\method{}")):
+            t = (f"{init}_{tag}" if tag else init)
+            c = [fmt(ms(runs(ds, t, nf), "macro_f1")) for ds, nf, _ in sets]
+            size = f"{cost['params_M']:.1f}" if cost else "--"
+            rows.append(f"{name if init == 'imagenet' else ''} & {size if init == 'imagenet' else ''} & {iname} & "
+                        + " & ".join(c) + r" \\")
+            SUMMARY.setdefault("backbones", {})[t] = c
+        rows.append(r"\midrule" if tag else "")
+    rows = [r for r in rows if r]
+    write("backbones", head("Effect of the encoder: fine-tuning macro-F1 (\\%) with ImageNet, BYOL and \\method{} "
+                            "initialisation for four encoders (Kvasir-Capsule omitted for cost).", "tab:backbones",
+                            ["Encoder", "Params (M)", "Initialisation"] + [n for _, _, n in sets], "llc" + "c" * len(sets),
+                            wide=False) + rows + tail(wide=False))
 
 
-def table_ft():
-    rows = [("ImageNet", "none", "c16f_in_none"), ("ImageNet", "ABMix-FT", "c16f_in_babmix"),
-            ("ImageNet", r"ABMix-FT + attn.\ head", "c16f_in_attn"),
-            (r"\method", "none", "c16f_ours_none"), (r"\method", "Mixup (random partner)", "c16f_ours_mixup"),
-            (r"\method", "ABMix-FT, fixed $\\rho$", "c16f_ours_babmix_fixed"),
-            (r"\method", "ABMix-FT, uniform partner ($\\gamma=0$)", "c16f_ours_babmix_uni"),
-            (r"\method", "ABMix-FT", "c16f_ours_babmix"),
-            (r"\method", r"ABMix-FT + attn.\ head", "c16f_ours_attn")]
-    L = [r"\begin{table}[t]",
-         r"\caption{Ablation of fine-tuning (16 classes, five folds, \%). Rare-F1: mean F1 of the five smallest classes "
-         r"($n<210$).}",
-         r"\label{tab:ablation_ft}", r"\centering", r"\small", r"\setlength{\tabcolsep}{2.5pt}",
-         r"\resizebox{\columnwidth}{!}{%", r"\begin{tabular}{@{}llccc@{}}", r"\toprule",
-         r"Init. & Fine-tuning & Accuracy & macro-F1 & Rare-F1 \\", r"\midrule"]
-    rare = None
-    summ = {}
-    for i, (init, ft, tag) in enumerate(rows):
-        rs = folds(tag)
-        rf = (None, None)
-        if rs:
-            if rare is None:
-                n = np.array(json.load(open(os.path.join(ROOT, "runs", "class_counts16.json")))) \
-                    if os.path.exists(os.path.join(ROOT, "runs", "class_counts16.json")) else None
-                rare = np.argsort(n)[:5] if n is not None else None
-            if rare is not None:
-                v = [np.mean(np.array(r["per_class_f1"])[rare]) * 100 for r in rs]
-                rf = (float(np.mean(v)), float(np.std(v, ddof=1)))
-        if i == 3:
-            L.append(r"\midrule")
-        L.append(f"{init} & {ft} & {fmt(*ms(rs, 'acc'))} & {fmt(*ms(rs, 'macro_f1'))} & {fmt(*rf)}" + r" \\")
-        summ[tag] = {"acc": ms(rs, "acc"), "f1": ms(rs, "macro_f1"), "rare": rf}
-    L += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
-    write("ablation_ft.tex", L)
-    SUMMARY["ablation_ft"] = summ
+def table_efficiency():
+    rows = []
+    for tag, name in (("imagenet", "ImageNet"), ("byol_e100", "BYOL"), ("abmix_e100", r"\method{}")):
+        c = [fmt(ms(runs("hk_g5_16", f"{tag}_le{p}", 5), "macro_f1")) for p in (1, 10)]
+        c.append(fmt(ms(runs("hk_g5_16", tag, 5), "macro_f1")))
+        for ir in (10, 50, 100):
+            for mix in ("none", "babmix"):
+                c.append(fmt(ms(runs("kv2_g5", f"{tag}_ir{ir}_{mix}", 5), "macro_f1"), sd=False))
+        rows.append(f"{name} & " + " & ".join(c) + r" \\")
+        SUMMARY.setdefault("efficiency", {})[tag] = c
+    h = head("Label efficiency on HyperKvasir (macro-F1, \\%, with 1\\%, 10\\% and 100\\% of each training fold) and "
+             "controlled imbalance on Kvasir v2 (macro-F1, \\%, training folds subsampled to imbalance ratio IR, balanced "
+             "test folds), fine-tuned without mixing (--) and with ABMix-FT (+).", "tab:efficiency",
+             ["", r"\multicolumn{3}{c}{HyperKvasir labels}", r"\multicolumn{6}{c}{Kvasir v2, imbalance ratio}"],
+             "l" + "c" * 9)
+    h.insert(-1, r" & 1\% & 10\% & 100\% & \multicolumn{2}{c}{IR 10} & \multicolumn{2}{c}{IR 50} & "
+                 r"\multicolumn{2}{c}{IR 100} \\")
+    h.insert(-1, r" & & & & -- & + & -- & + & -- & + \\")
+    write("efficiency", h + rows + tail())
 
 
-def table_two():
-    rows = [("DTE (ImageNet)", "in"), ("+ SimSiam", "sim"), ("+ intra-image Mixup", "intra"), ("+ BYOL", "byol"),
-            (r"+ \method{} (ours)", "ours")]
-    L = [r"\begin{table*}[!tp]",
-         r"\caption{Official HyperKvasir two-fold protocol (mean of the two folds, \%).}",
-         r"\label{tab:two_fold}", r"\centering", r"\small", r"\setlength{\tabcolsep}{2.5pt}",
-         r"{%", r"\begin{tabular}{@{}l ccc ccc@{}}", r"\toprule",
-         r" & \multicolumn{3}{c}{16 classes} & \multicolumn{3}{c}{23 classes} \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
-         r"Model & Acc. (\%) & macro-F1 (\%) & MCC ($\times$100) & Acc. (\%) & macro-F1 (\%) & MCC ($\times$100) \\", r"\midrule"]
-    vals = {}
-    for name, s in rows:
-        c = []
-        for p in (16, 23):
-            rs = folds(f"c{p}t_{s}_babmix", 2)
-            for k in ("acc", "macro_f1", "mcc"):
-                c.append(ms(rs, k)[0])
-        vals[s] = c
-    cols = list(zip(*vals.values()))
-    for i, (name, s) in enumerate(rows):
-        cells = []
-        for j, v in enumerate(vals[s]):
-            b, sec = rank_marks(list(cols[j]))
-            cells.append(fmt(v, bold=i in b, under=i in sec))
-        L.append(f"{name} & " + " & ".join(cells) + r" \\")
-    L += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}"]
-    write("two_fold.tex", L)
-    SUMMARY["two_fold"] = vals
+def table_pools():
+    rows = []
+    for tag, name in (("imagenet", "ImageNet"), ("byol", "BYOL, HyperKvasir pool"), ("abmix", r"\method{}, HyperKvasir pool"),
+                      ("byol_kc", "BYOL, capsule pool"), ("abmix_kc", r"\method{}, capsule pool")):
+        rows.append(f"{name} & {fmt(ms(runs('kc_vg2', tag, 2), 'macro_f1'))} & "
+                    f"{fmt(ms(runs('kc_vg2', tag, 2), 'minority_recall'))} \\\\")
+    rows.append(r"\midrule")
+    for tag, name in (("imagenet", "ImageNet"), ("byol_ucf", "BYOL, UCF101 pool"), ("abmix_ucf", r"\method{}, UCF101 pool")):
+        r = runs("ucf_s1", tag, 1)
+        rows.append(f"{name} & {fmt(ms(r, 'acc'), sd=False)} & {fmt(ms(r, 'macro_f1'), sd=False)} \\\\")
+    write("pools", head("Pre-training pool. Top: Kvasir-Capsule (patient-grouped two-fold), macro-F1 and minority "
+                        "recall (\\%). Bottom: UCF101 split 1, clip accuracy and macro-F1 (\\%).", "tab:pools",
+                        ["Initialisation", "Macro-F1 / Acc.", "Min. recall / Macro-F1"], "lcc", wide=False)
+          + rows + tail(wide=False))
 
 
-def table_eff():
-    B = bench()
-    if not B:
-        return
-    order = list(BASE_NAMES) + ["dte", "dte_attn"]
-    names = dict(BASE_NAMES, single_scale="DTE-intra", dte=r"DTE + \method{} (GAP head)", dte_attn=r"DTE + \method{} + attn.\ head (ours, final)")
-    tags = {k: f"c16f_{k}_babmix" for k in BASE_NAMES}
-    tags.update(single_scale="c16f_a1scratch_babmix", dte="c16f_ours_babmix", dte_attn="c16f_ours_attn")
-    L = [r"\begin{table}[t]",
-         r"\caption{Model size and speed on one A100 (bfloat16, $224\times224$): parameters, GFLOPs per image, throughput "
-         r"(batch 128) and latency (batch 1), with the 16-class accuracy of Table~\ref{tab:cls_main}. Model names and accuracies are those of "
-         r"Table~\ref{tab:cls_main}; speed depends only on the architecture, not on the pre-training.}",
-         r"\label{tab:efficiency}", r"\centering", r"\small", r"\setlength{\tabcolsep}{2.5pt}",
-         r"\resizebox{\columnwidth}{!}{%", r"\begin{tabular}{@{}lrrrrc@{}}", r"\toprule",
-         r"Model & Params (M) & GFLOPs & Throughput (img/s) & Latency (ms) & Acc. (\%) \\", r"\midrule"]
-    for k in order:
-        if k not in B:
-            continue
-        b = B[k]
-        acc = ms(folds(tags[k]), "acc")[0]
-        if k == "dte_attn":  # final model row is shaded
-            L.append(r"\rowcolor{oursred!10}")
-        L.append(f"{names[k]} & {b['params_M']:.1f} & {b['gflops']:.2f} & {b['throughput_img_s']:,.0f} & "
-                 f"{b['latency_ms']:.1f} & {fmt(acc)}".replace(",", "{,}") + r" \\")
-    L += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
-    write("efficiency.tex", L)
-    SUMMARY["bench"] = B
-
-
-def label_eff():
+def ssl_cost():
     out = {}
-    for frac in ("01", "05", "10", "25"):
-        for s, tag in (("in", f"c16f_in_lf{frac}"), ("byol", f"c16f_byol_lf{frac}"), ("intra", f"c16f_intra_lf{frac}"),
-                       ("ours", f"c16f_ours_lf{frac}")):
-            rs = folds(tag)
-            out.setdefault(s, {})[frac] = {"acc": ms(rs, "acc"), "f1": ms(rs, "macro_f1"),
-                                          "p_vs_in": ptest(rs, folds(f"c16f_in_lf{frac}"), "macro_f1")}
-    for s, tag in (("in", "c16f_in_babmix"), ("byol", "c16f_byol_babmix"), ("intra", "c16f_intra_babmix"),
-                   ("ours", "c16f_ours_babmix")):
-        rs = folds(tag)
-        out.setdefault(s, {})["100"] = {"acc": ms(rs, "acc"), "f1": ms(rs, "macro_f1"),
-                                       "p_vs_in": ptest(rs, folds("c16f_in_babmix"), "macro_f1")}
-    SUMMARY["label_eff"] = out
-
-
-def perclass():
-    rs = {k: folds(t) for k, t in (("in", "c16f_in_babmix"), ("intra", "c16f_intra_babmix"), ("ours", "c16f_ours_babmix"))}
-    if not all(rs.values()):
-        return
-    classes = rs["ours"][0]["classes"]
-    sys.path.insert(0, os.path.join(ROOT, "src"))
-    from viz.plots import SHORT
-    L = [r"\begin{table}[h]", r"\caption{Per-class F1 (\%, mean over five folds), 16 classes, DeepTokenEncoder with three "
-         r"initialisations (GAP head).}", r"\label{tab:perclass}",
-         r"\centering", r"\small", r"\resizebox{\columnwidth}{!}{%", r"\begin{tabular}{@{}lccc@{}}", r"\toprule",
-         r"Class & ImageNet (\%) & Intra-image Mixup (\%) & \method{} (\%) \\", r"\midrule"]
-    for i, c in enumerate(classes):
-        v = [np.mean([r["per_class_f1"][i] for r in rs[k]]) * 100 for k in ("in", "intra", "ours")]
-        b = int(np.argmax(v))
-        cells = [fmt(x, bold=j == b) for j, x in enumerate(v)]
-        L.append(f"{SHORT.get(c, c)} & " + " & ".join(cells) + r" \\")
-    L += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
-    write("perclass_supp.tex", L)
+    d = os.path.join(RUNS, "ssl")
+    for name in sorted(os.listdir(d) if os.path.isdir(d) else []):
+        f = os.path.join(RUNS, "ssl", name, "log.jsonl")
+        if name.startswith(("smoke", "pl_")) or not os.path.exists(f):
+            continue
+        recs = [json.loads(line) for line in open(f) if '"epoch_min"' in line]
+        if recs:
+            out[name] = {"epochs": len(recs), "min_per_epoch": float(np.median([r["epoch_min"] for r in recs])),
+                         "last_knn_f1": next((r["knn_f1_hk"] for r in reversed(recs) if "knn_f1_hk" in r), None)}
+    SUMMARY["ssl_runs"] = out
 
 
 def main():
-    from common.data import load_split
-    try:
-        labels, classes, fold, keep = load_split(16, "five")
-        json.dump(np.bincount(labels[keep], minlength=len(classes)).tolist(),
-                  open(os.path.join(RUNS, "class_counts16.json"), "w"))
-    except Exception as e:  # data not present locally
-        print("class counts:", e)
-    for f in (table_main, table_ssl, table_ablation, table_arch, table_ft, table_two, table_eff, label_eff, perclass):
-        try:
-            f()
-        except Exception as e:
-            import traceback
-            traceback.print_exc()
-            print("FAILED", f.__name__, e)
+    for f in (table_ssl_ft, table_metrics, table_stats, table_long, table_compact, table_probe, table_sup,
+              table_ablation, table_backbones, table_efficiency, table_pools, ssl_cost):
+        f()
+    table_stats("_e100", [("imagenet", "ImageNet (no SSL)")] + LONG_ROWS, "stats_long", "100-epoch pre-training. ")
     json.dump(SUMMARY, open(os.path.join(RUNS, "summary.json"), "w"), indent=1, default=str)
-    n = len(glob.glob(os.path.join(RUNS, "cls", "*", "result.json")))
-    print("tables written; cls results:", n)
 
 
 if __name__ == "__main__":

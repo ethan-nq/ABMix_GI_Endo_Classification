@@ -2,7 +2,8 @@
 
 DeepTokenEncoder (backbone 'dte'): hierarchical MBConv-Transformer encoder in the CoAtNet-0 layout
 (MBConv stages at strides 4/8, relative-position Transformer stages at strides 16/32), initialised
-with ImageNet-1k weights; relative position bias keeps it resolution-agnostic.
+with ImageNet-1k weights; relative position bias keeps it resolution-agnostic. 'dte_n' is the compact
+encoder of ABMix-S (CoAtNet-nano layout).
 
 Single-scale encoder (backbone 'single_scale'): MBConv stem (stride 8) + 1x1 embedding, a strided 3x3
 tokenizer, learned absolute positions and pre-norm Transformer blocks on one token grid. Used only as a
@@ -22,6 +23,9 @@ PYRAMID = {
     "dte": ("coatnet_0_rw_224.sw_in1k", (1, 2, 3, 4)),
     "coatnet0": ("coatnet_0_rw_224.sw_in1k", (1, 2, 3, 4)),
     "resnet50": ("resnet50.a1_in1k", (1, 2, 3, 4)),
+    "dte_n": ("coatnet_nano_rw_224.sw_in1k", (1, 2, 3, 4)),      # compact DTE (CoAtNet-nano layout)
+    "resnet18": ("resnet18.a1_in1k", (1, 2, 3, 4)),
+    "vits16": ("vit_small_patch16_224.augreg_in1k", (8, 9, 10, 11)),
 }
 
 # supervised classification baselines (ImageNet-1k weights, timm ids; 'tv:' = torchvision)
@@ -114,7 +118,7 @@ class PyramidEncoder(nn.Module):
         kw = dict(pretrained=pretrained, features_only=True, out_indices=idx)
         if drop_path > 0:
             kw["drop_path_rate"] = drop_path
-        if "coatnet" in tid:
+        if "coatnet" in tid or "vit_" in tid:
             kw["img_size"] = img_size
         self.body = timm.create_model(tid, **kw)
         self.channels = self.body.feature_info.channels()

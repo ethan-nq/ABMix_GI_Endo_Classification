@@ -1,0 +1,22 @@
+{
+ "classes": [
+  "dyed-lifted-polyps",
+  "dyed-resection-margins",
+  "esophagitis",
+  "normal-cecum",
+  "normal-pylorus",
+  "normal-z-line",
+  "polyps",
+  "ulcerative-colitis"
+ ],
+ "scheme": "cv",
+ "note": "duplicate-aware grouped stratified 5-fold (8 classes)",
+ "n": 8000,
+ "per_fold": {
+  "4": 1600,
+  "1": 1600,
+  "0": 1600,
+  "3": 1600,
+  "2": 1600
+ }
+}

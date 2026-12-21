@@ -1,9 +1,8 @@
-"""Fine-tuning / linear probing on HyperKvasir-labelled.
+"""Fine-tuning / linear probing on the labelled sets of the study (common/registry.py).
 
-Protocols: 16 classes (the 7 classes with fewer than 60 images removed) or 23.
-Splits: --split five (stratified 5-fold CV: test on fold k, train on the other four) or
---split two (official 2-fold: train on fold k, test on the other). No model selection on the test
-fold: the final epoch is always reported.
+--data <ds>/<split>, e.g. hk/g5_16, kc/vg2, gv/g5, kv2/g5, ucf/s1. Split scheme "cv": test on fold k, train on
+the others; scheme "two": train on fold k, test on the other. No model selection on the test fold: the final
+epoch is always reported. UCF101: frame predictions are averaged per clip and clips are scored.
 Mixing: none | mixup | babmix (Balanced Adaptive Mixup: partner from a class-balanced sampler,
 mixing strength following the easy-to-hard curriculum of ABMix).
 """
@@ -16,13 +15,14 @@ import time
 import numpy as np
 import torch
 import torch.nn.functional as F
-from sklearn.metrics import (accuracy_score, balanced_accuracy_score, f1_score, matthews_corrcoef,
-                             precision_score, recall_score)
+from sklearn.metrics import (accuracy_score, average_precision_score, balanced_accuracy_score, f1_score,
+                             matthews_corrcoef, precision_score, recall_score, roc_auc_score)
 from torch.utils.data import RandomSampler, WeightedRandomSampler
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from common import gpu_aug as A  # noqa: E402
-from common.data import BatchMemmap, cls_arrays, load_split, make_loader  # noqa: E402
+from common.data import BatchMemmap, make_loader  # noqa: E402
+from common.registry import load_split, train_test  # noqa: E402
 from common.models import BASELINES, Classifier, TimmClassifier, build_encoder, load_encoder_from_ssl  # noqa: E402
 from common.utils import RUNS, cosine, param_groups_wd, save_json, seed_all  # noqa: E402
 
@@ -31,9 +31,9 @@ def get_args():
     p.add_argument("--name", required=True)
     p.add_argument("--backbone", default="dte", help="dte | single_scale | one of models.BASELINES")
     p.add_argument("--head", default="gap", choices=["gap", "attn"])
-    p.add_argument("--split", default="five", choices=["five", "two"])
+    p.add_argument("--data", default="hk/g5_16", help="<dataset>/<split> of common/registry.py")
+    p.add_argument("--imbalance", type=float, default=0, help="if > 0: subsample the training fold to this imbalance ratio")
     p.add_argument("--init", default="imagenet", help="imagenet | scratch | path/to/ssl.pth")
-    p.add_argument("--protocol", type=int, default=16, choices=[23, 16])
     p.add_argument("--fold", type=int, default=0)
     p.add_argument("--epochs", type=int, default=40)
     p.add_argument("--bs", type=int, default=64)
@@ -79,7 +79,7 @@ def lr_scale_fn(backbone, decay, n_layers=5):
     return fn
 
 
-def metrics(y, pred, prob, n_classes):
+def metrics(y, pred, prob, n_classes, minority=None):
     out = {
         "acc": accuracy_score(y, pred),
         "bal_acc": balanced_accuracy_score(y, pred),
@@ -104,6 +104,17 @@ def metrics(y, pred, prob, n_classes):
     out["per_class_f1"] = f1_score(y, pred, average=None, labels=range(n_classes), zero_division=0).tolist()
     out["per_class_p"] = precision_score(y, pred, average=None, labels=range(n_classes), zero_division=0).tolist()
     out["per_class_r"] = recall_score(y, pred, average=None, labels=range(n_classes), zero_division=0).tolist()
+    present = np.unique(y)
+    if prob is not None and len(present) > 1:
+        P = prob[:, present] / np.clip(prob[:, present].sum(1, keepdims=True), 1e-12, None)
+        Y = (y[:, None] == present[None]).astype(int)
+        out["macro_auroc"] = roc_auc_score(Y, P, average="macro")
+        out["macro_auprc"] = average_precision_score(Y, P, average="macro")
+    if minority is not None and len(minority):
+        r = np.array(out["per_class_r"])
+        m = [c for c in minority if c in present]
+        out["minority_recall"] = float(r[m].mean()) if m else float("nan")
+        out["minority_f1"] = float(np.array(out["per_class_f1"])[m].mean()) if m else float("nan")
     return {k: (v if isinstance(v, list) else float(v)) for k, v in out.items()}
 
 
@@ -142,16 +153,21 @@ def main():
     torch.backends.cudnn.benchmark = True
     out = os.path.join(RUNS, "cls", args.name)
     os.makedirs(out, exist_ok=True)
-    save_json(vars(args), os.path.join(out, "args.json"))
 
-    labels, classes, fold, keep = load_split(args.protocol, args.split)
+    ds_name, split = args.data.split("/")
+    arr, labels, fold, classes, info, meta = load_split(ds_name, split)
     nc = len(classes)
-    if args.split == "five":
-        tr_idx = np.where(keep & (fold != args.fold))[0]
-        te_idx = np.where(keep & (fold == args.fold))[0]
-    else:
-        tr_idx = np.where(keep & (fold == args.fold))[0]
-        te_idx = np.where(keep & (fold != args.fold))[0]
+    tr_idx, te_idx = train_test(labels, fold, args.fold, info["scheme"])
+    if args.imbalance > 0:  # long-tailed training fold: n_c = n_max * IR^(-rank/(C-1)), classes ranked by a fixed shuffle
+        g = np.random.RandomState(1234)
+        order = g.permutation(nc)
+        n_max = min(np.bincount(labels[tr_idx], minlength=nc))
+        sub = []
+        for rank, c in enumerate(order):
+            ic = tr_idx[labels[tr_idx] == c]
+            g.shuffle(ic)
+            sub.append(ic[:max(1, int(round(n_max * args.imbalance ** (-rank / max(1, nc - 1)))))])
+        tr_idx = np.sort(np.concatenate(sub))
     if args.label_frac < 1:  # stratified label subset (at least one image per class)
         g = np.random.RandomState(args.seed)
         sub = []
@@ -160,7 +176,11 @@ def main():
             g.shuffle(ic)
             sub.append(ic[:max(1, int(round(len(ic) * args.label_frac)))])
         tr_idx = np.sort(np.concatenate(sub))
-    arr = cls_arrays(256)[0]
+    # minority classes: the smallest third of the classes by training frequency
+    cnt = np.bincount(labels[tr_idx], minlength=nc)
+    minority = [int(c) for c in np.argsort(cnt, kind="stable")[:max(1, nc // 3)]]
+    args.minority = minority
+    clips = np.array([r.get("video_id", "") for r in meta]) if info.get("clip_aggregation") else None
     y_all = torch.as_tensor(labels)
 
     if args.backbone in BASELINES:
@@ -174,11 +194,30 @@ def main():
         model = Classifier(enc, nc, head=args.head)
     model = model.cuda().to(memory_format=torch.channels_last)
 
+    save_json(vars(args), os.path.join(out, "args.json"))
     t_start = time.time()
     if args.linear:
-        res = linear_probe(model, arr, tr_idx, te_idx, labels, nc, args)
+        prob = linear_probe(model, arr, tr_idx, te_idx, labels, nc, args)
     else:
-        res = finetune(model, arr, tr_idx, te_idx, labels, y_all, nc, args)
+        prob = finetune(model, arr, tr_idx, te_idx, labels, y_all, nc, args)
+    y_te = labels[te_idx]
+    res = {}
+    if clips is not None:  # frame -> clip
+        res["frame_acc"] = float((prob.argmax(1) == y_te).mean())
+        cl = clips[te_idx]
+        uniq, inv = np.unique(cl, return_inverse=True)
+        P = np.zeros((len(uniq), nc))
+        np.add.at(P, inv, prob)
+        P /= np.bincount(inv)[:, None]
+        Y = np.zeros(len(uniq), int)
+        Y[inv] = y_te
+        prob, y_te = P, Y
+        res["n_test_clips"] = int(len(uniq))
+    res.update(metrics(y_te, prob.argmax(1), prob, nc, minority))
+    res["minority_classes"] = minority
+    out_dir = os.path.join(RUNS, "cls", args.name)
+    np.save(os.path.join(out_dir, "test_prob.npy"), prob.astype(np.float32))
+    np.save(os.path.join(out_dir, "test_y.npy"), y_te)
     res.update(train_min=round((time.time() - t_start) / 60, 2), n_train=int(len(tr_idx)), n_test=int(len(te_idx)),
                classes=classes)
     save_json(res, os.path.join(out, "result.json"))
@@ -217,12 +256,8 @@ def linear_probe(model, arr, tr_idx, te_idx, labels, nc, args):
     W = train_logreg(ftr, ytr, nc, best[1])
     with torch.no_grad():
         prob = F.softmax(W(fte), 1).cpu().numpy()
-    pred = prob.argmax(1)
-    res = metrics(labels[te_idx], pred, prob, nc)
-    res["wd"] = best[1]
-    np.save(os.path.join(RUNS, "cls", args.name, "test_prob.npy"), prob)
-    np.save(os.path.join(RUNS, "cls", args.name, "test_idx.npy"), te_idx)
-    return res
+    print("linear probe wd", best[1])
+    return prob
 
 
 def train_logreg(x, y, nc, wd, epochs=300):
@@ -303,13 +338,9 @@ def finetune(model, arr, tr_idx, te_idx, labels, y_all, nc, args):
         log.flush()
         print(f"ep {ep} loss {tot / len(loader):.4f} {time.time() - t0:.1f}s", flush=True)
     prob = predict(model, arr, te_idx, args.res)
-    pred = prob.argmax(1)
-    res = metrics(labels[te_idx], pred, prob, nc)
     if args.save_feats:
         np.save(os.path.join(RUNS, "cls", args.name, "test_feat.npy"), extract(model, arr, te_idx, args.res))
-    np.save(os.path.join(RUNS, "cls", args.name, "test_prob.npy"), prob)
-    np.save(os.path.join(RUNS, "cls", args.name, "test_idx.npy"), te_idx)
-    return res
+    return prob
 
 
 if __name__ == "__main__":

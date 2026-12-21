@@ -44,9 +44,9 @@ def main():
     torch.backends.cudnn.benchmark = True
     res = {"device": torch.cuda.get_device_name(0), "models": {}}
     models = {k: (lambda k=k: TimmClassifier(k, 16, pretrained=False)) for k in BASELINES}
-    models["single_scale"] = lambda: Classifier(build_encoder("single_scale", False), 16)
-    models["dte"] = lambda: Classifier(build_encoder("dte", False), 16)
-    models["dte_attn"] = lambda: Classifier(build_encoder("dte", False), 16, head="attn")
+    # encoders pre-trained with ABMix in this study (same GAP + linear head as in fine-tuning)
+    for b in ("dte", "dte_n", "resnet50", "vits16"):
+        models["enc_" + b] = lambda b=b: Classifier(build_encoder(b, False), 16)
     for name, fn in models.items():
         m = fn()
         r = {"params_M": sum(p.numel() for p in m.parameters()) / 1e6, "gflops": flops(m)}
@@ -56,6 +56,25 @@ def main():
         del m
         torch.cuda.empty_cache()
     os.makedirs(os.path.join(RUNS, "bench"), exist_ok=True)
+    json.dump(res, open(os.path.join(RUNS, "bench", "bench_a100.json"), "w"), indent=1)
+    ssl_cost(res)
+
+
+def ssl_cost(res):
+    """Pre-training cost per method from the training logs: minutes per epoch (median over epochs; every epoch
+    has the same number of samples) and GPU-hours of the full schedule. Peak memory is not logged."""
+    import statistics
+    out = {}
+    for name in sorted(os.listdir(os.path.join(RUNS, "ssl"))):
+        f = os.path.join(RUNS, "ssl", name, "log.jsonl")
+        if name.startswith(("smoke", "pl_")) or not os.path.exists(f):
+            continue
+        recs = [json.loads(l) for l in open(f) if '"epoch_min"' in l]
+        if not recs:
+            continue
+        m = statistics.median(r["epoch_min"] for r in recs)
+        out[name] = {"epochs_logged": len(recs), "min_per_epoch": m}
+    res["ssl_cost"] = out
     json.dump(res, open(os.path.join(RUNS, "bench", "bench_a100.json"), "w"), indent=1)
 
 

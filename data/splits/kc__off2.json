@@ -1,0 +1,22 @@
+{
+ "classes": [
+  "Angiectasia",
+  "Blood",
+  "Erosion",
+  "Erythematous",
+  "Foreign Bodies",
+  "Ileo-cecal valve",
+  "Lymphangiectasia",
+  "Normal",
+  "Pylorus",
+  "Reduced Mucosal View",
+  "Ulcer"
+ ],
+ "scheme": "two",
+ "note": "official Kvasir-Capsule 2-fold",
+ "n": 47153,
+ "per_fold": {
+  "0": 23061,
+  "1": 24092
+ }
+}

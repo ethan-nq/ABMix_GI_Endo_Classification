@@ -1,8 +1,8 @@
 __pycache__/
 *.pyc
-data/
+data/*
+!data/splits/
 runs/
-jobs/
 *.u8
 *.pth
 !weights/*.pth

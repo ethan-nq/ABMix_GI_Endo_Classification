@@ -1,0 +1,4 @@
+[out=runs/ssl/abmix_dten_kd/final.pth] [req=runs/ssl/abmix/final.pth] python ssl/train_ssl.py --name abmix_dten_kd --method abmix --backbone dte_n --kd_teacher ../runs/ssl/abmix/final.pth --kd_backbone dte --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abmix_dten/final.pth] python ssl/train_ssl.py --name abmix_dten --method abmix --backbone dte_n --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/byol_dten_kd/final.pth] [req=runs/ssl/abmix/final.pth] python ssl/train_ssl.py --name byol_dten_kd --method byol --backbone dte_n --kd_teacher ../runs/ssl/abmix/final.pth --kd_backbone dte --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/byol_dten/final.pth] python ssl/train_ssl.py --name byol_dten --method byol --backbone dte_n --epochs 20 --samples_per_epoch 64000 --eval_every 5

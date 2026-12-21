@@ -1,0 +1,6 @@
+[out=runs/ssl/byol_dten/final.pth] python ssl/train_ssl.py --name byol_dten --method byol --backbone dte_n --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abmix_dten/final.pth] python ssl/train_ssl.py --name abmix_dten --method abmix --backbone dte_n --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/byol_r50/final.pth] python ssl/train_ssl.py --name byol_r50 --method byol --backbone resnet50 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abmix_r50/final.pth] python ssl/train_ssl.py --name abmix_r50 --method abmix --backbone resnet50 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/byol_vits/final.pth] python ssl/train_ssl.py --name byol_vits --method byol --backbone vits16 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abmix_vits/final.pth] python ssl/train_ssl.py --name abmix_vits --method abmix --backbone vits16 --epochs 20 --samples_per_epoch 64000 --eval_every 5

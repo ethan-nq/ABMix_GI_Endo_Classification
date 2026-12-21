@@ -1,0 +1,30 @@
+{
+ "classes": [
+  "bbps-0-1",
+  "bbps-2-3",
+  "cecum",
+  "dyed-lifted-polyps",
+  "dyed-resection-margins",
+  "esophagitis-a",
+  "esophagitis-b-d",
+  "impacted-stool",
+  "polyps",
+  "pylorus",
+  "retroflex-rectum",
+  "retroflex-stomach",
+  "ulcerative-colitis-grade-1",
+  "ulcerative-colitis-grade-2",
+  "ulcerative-colitis-grade-3",
+  "z-line"
+ ],
+ "scheme": "cv",
+ "note": "official HyperKvasir 5-fold (16 classes)",
+ "n": 10479,
+ "per_fold": {
+  "1": 2088,
+  "4": 2127,
+  "3": 2088,
+  "0": 2088,
+  "2": 2088
+ }
+}

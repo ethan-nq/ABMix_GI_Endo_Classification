@@ -1,0 +1,8 @@
+# pilot on the HK pool (decisions use only the k-NN monitor on the training part of hk/g5_16 fold 0)
+[out=runs/ssl/pl_byol/final.pth] python ssl/train_ssl.py --name pl_byol --method byol --epochs 10 --samples_per_epoch 64000 --eval_every 2
+[out=runs/ssl/pl_abmix/final.pth] python ssl/train_ssl.py --name pl_abmix --method abmix --epochs 10 --samples_per_epoch 64000 --eval_every 2
+# (dropped: superseded by the gate ablation in ssl_abl) [out=runs/ssl/pl_abmix_q20/final.pth] python ssl/train_ssl.py --name pl_abmix_q20 --method abmix --gate_q 0.2 --epochs 10 --samples_per_epoch 64000 --eval_every 2
+[out=runs/ssl/pl_abmix_g5/final.pth] python ssl/train_ssl.py --name pl_abmix_g5 --method abmix --gap_max 5 --epochs 10 --samples_per_epoch 64000 --eval_every 2
+[out=runs/ssl/pl_abmix_nocf/final.pth] python ssl/train_ssl.py --name pl_abmix_nocf --method abmix --cross_frame 0 --epochs 10 --samples_per_epoch 64000 --eval_every 2
+[out=runs/ssl/pl_abmix_nomix/final.pth] python ssl/train_ssl.py --name pl_abmix_nomix --method abmix --mix none --epochs 10 --samples_per_epoch 64000 --eval_every 2
+[out=runs/ssl/pl_abmix2/final.pth] python ssl/train_ssl.py --name pl_abmix2 --method abmix --epochs 10 --samples_per_epoch 64000 --eval_every 2

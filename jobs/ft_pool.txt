@@ -1,0 +1,7 @@
+[out=runs/cls/kc_vg2_byol_kc_f0/result.json] [req=runs/ssl/byol_kc/final.pth] python ft/train_cls.py --name kc_vg2_byol_kc_f0 --data kc/vg2 --fold 0 --backbone dte --init ../runs/ssl/byol_kc/final.pth
+[out=runs/cls/kc_vg2_abmix_kc_f0/result.json] [req=runs/ssl/abmix_kc/final.pth] python ft/train_cls.py --name kc_vg2_abmix_kc_f0 --data kc/vg2 --fold 0 --backbone dte --init ../runs/ssl/abmix_kc/final.pth
+[out=runs/cls/kc_vg2_byol_kc_f1/result.json] [req=runs/ssl/byol_kc/final.pth] python ft/train_cls.py --name kc_vg2_byol_kc_f1 --data kc/vg2 --fold 1 --backbone dte --init ../runs/ssl/byol_kc/final.pth
+[out=runs/cls/kc_vg2_abmix_kc_f1/result.json] [req=runs/ssl/abmix_kc/final.pth] python ft/train_cls.py --name kc_vg2_abmix_kc_f1 --data kc/vg2 --fold 1 --backbone dte --init ../runs/ssl/abmix_kc/final.pth
+[out=runs/cls/ucf_s1_imagenet_f0/result.json] python ft/train_cls.py --name ucf_s1_imagenet_f0 --data ucf/s1 --fold 0 --backbone dte --init imagenet --epochs 10
+[out=runs/cls/ucf_s1_byol_ucf_f0/result.json] [req=runs/ssl/byol_ucf/final.pth] python ft/train_cls.py --name ucf_s1_byol_ucf_f0 --data ucf/s1 --fold 0 --backbone dte --init ../runs/ssl/byol_ucf/final.pth --epochs 10
+[out=runs/cls/ucf_s1_abmix_ucf_f0/result.json] [req=runs/ssl/abmix_ucf/final.pth] python ft/train_cls.py --name ucf_s1_abmix_ucf_f0 --data ucf/s1 --fold 0 --backbone dte --init ../runs/ssl/abmix_ucf/final.pth --epochs 10

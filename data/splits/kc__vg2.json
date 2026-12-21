@@ -1,0 +1,22 @@
+{
+ "classes": [
+  "Angiectasia",
+  "Blood",
+  "Erosion",
+  "Erythematous",
+  "Foreign Bodies",
+  "Ileo-cecal valve",
+  "Lymphangiectasia",
+  "Normal",
+  "Pylorus",
+  "Reduced Mucosal View",
+  "Ulcer"
+ ],
+ "scheme": "two",
+ "note": "video-grouped stratified 2-fold (11 classes)",
+ "n": 47153,
+ "per_fold": {
+  "0": 23576,
+  "1": 23577
+ }
+}

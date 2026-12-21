@@ -1,0 +1,4 @@
+[out=runs/ssl/byol_kc/final.pth] [req=data/splits/pool_kc_keep.npy] python ssl/train_ssl.py --name byol_kc --method byol --pool kc --monitor kc/vg2 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abmix_kc/final.pth] [req=data/splits/pool_kc_keep.npy] python ssl/train_ssl.py --name abmix_kc --method abmix --pool kc --monitor kc/vg2 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/byol_ucf/final.pth] [req=data/splits/pool_ucf_keep.npy] python ssl/train_ssl.py --name byol_ucf --method byol --pool ucf --monitor ucf/s1 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abmix_ucf/final.pth] [req=data/splits/pool_ucf_keep.npy] python ssl/train_ssl.py --name abmix_ucf --method abmix --pool ucf --monitor ucf/s1 --gap_min 0.5 --gap_max 3 --epochs 20 --samples_per_epoch 64000 --eval_every 5

@@ -1,0 +1,119 @@
+[out=runs/cls/hk_g5_16_imagenet_f0/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_f0 --data hk/g5_16 --fold 0 --backbone dte --init imagenet
+[out=runs/cls/hk_g5_16_abmix_f0/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_f0 --data hk/g5_16 --fold 0 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/hk_g5_16_byol_f0/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name hk_g5_16_byol_f0 --data hk/g5_16 --fold 0 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/hk_g5_16_dino_f0/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name hk_g5_16_dino_f0 --data hk/g5_16 --fold 0 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/hk_g5_16_mocov3_f0/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name hk_g5_16_mocov3_f0 --data hk/g5_16 --fold 0 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/hk_g5_16_simclr_f0/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name hk_g5_16_simclr_f0 --data hk/g5_16 --fold 0 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/hk_g5_16_mixup_f0/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name hk_g5_16_mixup_f0 --data hk/g5_16 --fold 0 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/hk_g5_16_imagenet_f1/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_f1 --data hk/g5_16 --fold 1 --backbone dte --init imagenet
+[out=runs/cls/hk_g5_16_abmix_f1/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_f1 --data hk/g5_16 --fold 1 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/hk_g5_16_byol_f1/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name hk_g5_16_byol_f1 --data hk/g5_16 --fold 1 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/hk_g5_16_dino_f1/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name hk_g5_16_dino_f1 --data hk/g5_16 --fold 1 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/hk_g5_16_mocov3_f1/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name hk_g5_16_mocov3_f1 --data hk/g5_16 --fold 1 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/hk_g5_16_simclr_f1/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name hk_g5_16_simclr_f1 --data hk/g5_16 --fold 1 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/hk_g5_16_mixup_f1/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name hk_g5_16_mixup_f1 --data hk/g5_16 --fold 1 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/hk_g5_16_imagenet_f2/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_f2 --data hk/g5_16 --fold 2 --backbone dte --init imagenet
+[out=runs/cls/hk_g5_16_abmix_f2/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_f2 --data hk/g5_16 --fold 2 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/hk_g5_16_byol_f2/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name hk_g5_16_byol_f2 --data hk/g5_16 --fold 2 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/hk_g5_16_dino_f2/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name hk_g5_16_dino_f2 --data hk/g5_16 --fold 2 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/hk_g5_16_mocov3_f2/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name hk_g5_16_mocov3_f2 --data hk/g5_16 --fold 2 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/hk_g5_16_simclr_f2/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name hk_g5_16_simclr_f2 --data hk/g5_16 --fold 2 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/hk_g5_16_mixup_f2/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name hk_g5_16_mixup_f2 --data hk/g5_16 --fold 2 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/hk_g5_16_imagenet_f3/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_f3 --data hk/g5_16 --fold 3 --backbone dte --init imagenet
+[out=runs/cls/hk_g5_16_abmix_f3/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_f3 --data hk/g5_16 --fold 3 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/hk_g5_16_byol_f3/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name hk_g5_16_byol_f3 --data hk/g5_16 --fold 3 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/hk_g5_16_dino_f3/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name hk_g5_16_dino_f3 --data hk/g5_16 --fold 3 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/hk_g5_16_mocov3_f3/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name hk_g5_16_mocov3_f3 --data hk/g5_16 --fold 3 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/hk_g5_16_simclr_f3/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name hk_g5_16_simclr_f3 --data hk/g5_16 --fold 3 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/hk_g5_16_mixup_f3/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name hk_g5_16_mixup_f3 --data hk/g5_16 --fold 3 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/hk_g5_16_imagenet_f4/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_f4 --data hk/g5_16 --fold 4 --backbone dte --init imagenet
+[out=runs/cls/hk_g5_16_abmix_f4/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_f4 --data hk/g5_16 --fold 4 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/hk_g5_16_byol_f4/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name hk_g5_16_byol_f4 --data hk/g5_16 --fold 4 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/hk_g5_16_dino_f4/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name hk_g5_16_dino_f4 --data hk/g5_16 --fold 4 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/hk_g5_16_mocov3_f4/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name hk_g5_16_mocov3_f4 --data hk/g5_16 --fold 4 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/hk_g5_16_simclr_f4/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name hk_g5_16_simclr_f4 --data hk/g5_16 --fold 4 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/hk_g5_16_mixup_f4/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name hk_g5_16_mixup_f4 --data hk/g5_16 --fold 4 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/kc_vg2_imagenet_f0/result.json] python ft/train_cls.py --name kc_vg2_imagenet_f0 --data kc/vg2 --fold 0 --backbone dte --init imagenet
+[out=runs/cls/kc_vg2_abmix_f0/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name kc_vg2_abmix_f0 --data kc/vg2 --fold 0 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/kc_vg2_byol_f0/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name kc_vg2_byol_f0 --data kc/vg2 --fold 0 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/kc_vg2_dino_f0/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name kc_vg2_dino_f0 --data kc/vg2 --fold 0 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/kc_vg2_mocov3_f0/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name kc_vg2_mocov3_f0 --data kc/vg2 --fold 0 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/kc_vg2_simclr_f0/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name kc_vg2_simclr_f0 --data kc/vg2 --fold 0 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/kc_vg2_mixup_f0/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name kc_vg2_mixup_f0 --data kc/vg2 --fold 0 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/kc_vg2_imagenet_f1/result.json] python ft/train_cls.py --name kc_vg2_imagenet_f1 --data kc/vg2 --fold 1 --backbone dte --init imagenet
+[out=runs/cls/kc_vg2_abmix_f1/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name kc_vg2_abmix_f1 --data kc/vg2 --fold 1 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/kc_vg2_byol_f1/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name kc_vg2_byol_f1 --data kc/vg2 --fold 1 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/kc_vg2_dino_f1/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name kc_vg2_dino_f1 --data kc/vg2 --fold 1 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/kc_vg2_mocov3_f1/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name kc_vg2_mocov3_f1 --data kc/vg2 --fold 1 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/kc_vg2_simclr_f1/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name kc_vg2_simclr_f1 --data kc/vg2 --fold 1 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/kc_vg2_mixup_f1/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name kc_vg2_mixup_f1 --data kc/vg2 --fold 1 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/gv_g5_imagenet_f0/result.json] python ft/train_cls.py --name gv_g5_imagenet_f0 --data gv/g5 --fold 0 --backbone dte --init imagenet
+[out=runs/cls/gv_g5_abmix_f0/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name gv_g5_abmix_f0 --data gv/g5 --fold 0 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/gv_g5_byol_f0/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name gv_g5_byol_f0 --data gv/g5 --fold 0 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/gv_g5_dino_f0/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name gv_g5_dino_f0 --data gv/g5 --fold 0 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/gv_g5_mocov3_f0/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name gv_g5_mocov3_f0 --data gv/g5 --fold 0 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/gv_g5_simclr_f0/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name gv_g5_simclr_f0 --data gv/g5 --fold 0 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/gv_g5_mixup_f0/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name gv_g5_mixup_f0 --data gv/g5 --fold 0 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/gv_g5_imagenet_f1/result.json] python ft/train_cls.py --name gv_g5_imagenet_f1 --data gv/g5 --fold 1 --backbone dte --init imagenet
+[out=runs/cls/gv_g5_abmix_f1/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name gv_g5_abmix_f1 --data gv/g5 --fold 1 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/gv_g5_byol_f1/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name gv_g5_byol_f1 --data gv/g5 --fold 1 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/gv_g5_dino_f1/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name gv_g5_dino_f1 --data gv/g5 --fold 1 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/gv_g5_mocov3_f1/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name gv_g5_mocov3_f1 --data gv/g5 --fold 1 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/gv_g5_simclr_f1/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name gv_g5_simclr_f1 --data gv/g5 --fold 1 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/gv_g5_mixup_f1/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name gv_g5_mixup_f1 --data gv/g5 --fold 1 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/gv_g5_imagenet_f2/result.json] python ft/train_cls.py --name gv_g5_imagenet_f2 --data gv/g5 --fold 2 --backbone dte --init imagenet
+[out=runs/cls/gv_g5_abmix_f2/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name gv_g5_abmix_f2 --data gv/g5 --fold 2 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/gv_g5_byol_f2/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name gv_g5_byol_f2 --data gv/g5 --fold 2 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/gv_g5_dino_f2/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name gv_g5_dino_f2 --data gv/g5 --fold 2 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/gv_g5_mocov3_f2/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name gv_g5_mocov3_f2 --data gv/g5 --fold 2 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/gv_g5_simclr_f2/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name gv_g5_simclr_f2 --data gv/g5 --fold 2 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/gv_g5_mixup_f2/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name gv_g5_mixup_f2 --data gv/g5 --fold 2 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/gv_g5_imagenet_f3/result.json] python ft/train_cls.py --name gv_g5_imagenet_f3 --data gv/g5 --fold 3 --backbone dte --init imagenet
+[out=runs/cls/gv_g5_abmix_f3/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name gv_g5_abmix_f3 --data gv/g5 --fold 3 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/gv_g5_byol_f3/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name gv_g5_byol_f3 --data gv/g5 --fold 3 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/gv_g5_dino_f3/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name gv_g5_dino_f3 --data gv/g5 --fold 3 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/gv_g5_mocov3_f3/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name gv_g5_mocov3_f3 --data gv/g5 --fold 3 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/gv_g5_simclr_f3/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name gv_g5_simclr_f3 --data gv/g5 --fold 3 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/gv_g5_mixup_f3/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name gv_g5_mixup_f3 --data gv/g5 --fold 3 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/gv_g5_imagenet_f4/result.json] python ft/train_cls.py --name gv_g5_imagenet_f4 --data gv/g5 --fold 4 --backbone dte --init imagenet
+[out=runs/cls/gv_g5_abmix_f4/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name gv_g5_abmix_f4 --data gv/g5 --fold 4 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/gv_g5_byol_f4/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name gv_g5_byol_f4 --data gv/g5 --fold 4 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/gv_g5_dino_f4/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name gv_g5_dino_f4 --data gv/g5 --fold 4 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/gv_g5_mocov3_f4/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name gv_g5_mocov3_f4 --data gv/g5 --fold 4 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/gv_g5_simclr_f4/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name gv_g5_simclr_f4 --data gv/g5 --fold 4 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/gv_g5_mixup_f4/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name gv_g5_mixup_f4 --data gv/g5 --fold 4 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/kv2_g5_imagenet_f0/result.json] python ft/train_cls.py --name kv2_g5_imagenet_f0 --data kv2/g5 --fold 0 --backbone dte --init imagenet
+[out=runs/cls/kv2_g5_abmix_f0/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name kv2_g5_abmix_f0 --data kv2/g5 --fold 0 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/kv2_g5_byol_f0/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name kv2_g5_byol_f0 --data kv2/g5 --fold 0 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/kv2_g5_dino_f0/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name kv2_g5_dino_f0 --data kv2/g5 --fold 0 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/kv2_g5_mocov3_f0/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name kv2_g5_mocov3_f0 --data kv2/g5 --fold 0 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/kv2_g5_simclr_f0/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name kv2_g5_simclr_f0 --data kv2/g5 --fold 0 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/kv2_g5_mixup_f0/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name kv2_g5_mixup_f0 --data kv2/g5 --fold 0 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/kv2_g5_imagenet_f1/result.json] python ft/train_cls.py --name kv2_g5_imagenet_f1 --data kv2/g5 --fold 1 --backbone dte --init imagenet
+[out=runs/cls/kv2_g5_abmix_f1/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name kv2_g5_abmix_f1 --data kv2/g5 --fold 1 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/kv2_g5_byol_f1/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name kv2_g5_byol_f1 --data kv2/g5 --fold 1 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/kv2_g5_dino_f1/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name kv2_g5_dino_f1 --data kv2/g5 --fold 1 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/kv2_g5_mocov3_f1/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name kv2_g5_mocov3_f1 --data kv2/g5 --fold 1 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/kv2_g5_simclr_f1/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name kv2_g5_simclr_f1 --data kv2/g5 --fold 1 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/kv2_g5_mixup_f1/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name kv2_g5_mixup_f1 --data kv2/g5 --fold 1 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/kv2_g5_imagenet_f2/result.json] python ft/train_cls.py --name kv2_g5_imagenet_f2 --data kv2/g5 --fold 2 --backbone dte --init imagenet
+[out=runs/cls/kv2_g5_abmix_f2/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name kv2_g5_abmix_f2 --data kv2/g5 --fold 2 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/kv2_g5_byol_f2/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name kv2_g5_byol_f2 --data kv2/g5 --fold 2 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/kv2_g5_dino_f2/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name kv2_g5_dino_f2 --data kv2/g5 --fold 2 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/kv2_g5_mocov3_f2/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name kv2_g5_mocov3_f2 --data kv2/g5 --fold 2 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/kv2_g5_simclr_f2/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name kv2_g5_simclr_f2 --data kv2/g5 --fold 2 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/kv2_g5_mixup_f2/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name kv2_g5_mixup_f2 --data kv2/g5 --fold 2 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/kv2_g5_imagenet_f3/result.json] python ft/train_cls.py --name kv2_g5_imagenet_f3 --data kv2/g5 --fold 3 --backbone dte --init imagenet
+[out=runs/cls/kv2_g5_abmix_f3/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name kv2_g5_abmix_f3 --data kv2/g5 --fold 3 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/kv2_g5_byol_f3/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name kv2_g5_byol_f3 --data kv2/g5 --fold 3 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/kv2_g5_dino_f3/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name kv2_g5_dino_f3 --data kv2/g5 --fold 3 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/kv2_g5_mocov3_f3/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name kv2_g5_mocov3_f3 --data kv2/g5 --fold 3 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/kv2_g5_simclr_f3/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name kv2_g5_simclr_f3 --data kv2/g5 --fold 3 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/kv2_g5_mixup_f3/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name kv2_g5_mixup_f3 --data kv2/g5 --fold 3 --backbone dte --init ../runs/ssl/mixup/final.pth
+[out=runs/cls/kv2_g5_imagenet_f4/result.json] python ft/train_cls.py --name kv2_g5_imagenet_f4 --data kv2/g5 --fold 4 --backbone dte --init imagenet
+[out=runs/cls/kv2_g5_abmix_f4/result.json] [req=runs/ssl/abmix/final.pth] python ft/train_cls.py --name kv2_g5_abmix_f4 --data kv2/g5 --fold 4 --backbone dte --init ../runs/ssl/abmix/final.pth
+[out=runs/cls/kv2_g5_byol_f4/result.json] [req=runs/ssl/byol/final.pth] python ft/train_cls.py --name kv2_g5_byol_f4 --data kv2/g5 --fold 4 --backbone dte --init ../runs/ssl/byol/final.pth
+[out=runs/cls/kv2_g5_dino_f4/result.json] [req=runs/ssl/dino/final.pth] python ft/train_cls.py --name kv2_g5_dino_f4 --data kv2/g5 --fold 4 --backbone dte --init ../runs/ssl/dino/final.pth
+[out=runs/cls/kv2_g5_mocov3_f4/result.json] [req=runs/ssl/mocov3/final.pth] python ft/train_cls.py --name kv2_g5_mocov3_f4 --data kv2/g5 --fold 4 --backbone dte --init ../runs/ssl/mocov3/final.pth
+[out=runs/cls/kv2_g5_simclr_f4/result.json] [req=runs/ssl/simclr/final.pth] python ft/train_cls.py --name kv2_g5_simclr_f4 --data kv2/g5 --fold 4 --backbone dte --init ../runs/ssl/simclr/final.pth
+[out=runs/cls/kv2_g5_mixup_f4/result.json] [req=runs/ssl/mixup/final.pth] python ft/train_cls.py --name kv2_g5_mixup_f4 --data kv2/g5 --fold 4 --backbone dte --init ../runs/ssl/mixup/final.pth

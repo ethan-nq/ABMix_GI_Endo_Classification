@@ -1,13 +1,14 @@
-"""Frozen-feature evaluation of an encoder (ImageNet or SSL checkpoint), 16-class protocol, 5-fold CV.
+"""Frozen-feature evaluation of an encoder (ImageNet or SSL checkpoint) on one or more labelled splits.
 
-Reports per fold and on average:
+--data hk/g5_16,kc/vg2,gv/g5,kv2/g5,ucf/s1 ; reports per dataset, per fold and on average:
   k-NN (k=20, cosine, temperature-weighted votes) accuracy / macro-F1
   linear probe (multinomial logistic regression on standardised features) accuracy / macro-F1
 Feature diagnostics on the whole labelled set (no labels used except where stated):
   effective rank   exp(H(sigma / sum sigma)) of the centred feature matrix (dimensional collapse)
   alignment        E ||f(x') - f(x'')||^2 over two augmented views (normalised features)
   uniformity       log E exp(-2 ||f_i - f_j||^2)
-  silhouette       cosine silhouette w.r.t. the 16 classes (label-aware separability)
+  silhouette       cosine silhouette w.r.t. the classes (label-aware separability)
+(diagnostics on the first dataset of --data only). UCF101 is scored per frame here.
 """
 import argparse
 import json
@@ -21,7 +22,7 @@ from sklearn.metrics import f1_score, silhouette_score
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from common import gpu_aug as A  # noqa: E402
-from common.data import cls_arrays, load_split  # noqa: E402
+from common.registry import load_split, train_test  # noqa: E402
 from common.models import build_encoder, global_pool, load_encoder_from_ssl  # noqa: E402
 from common.utils import RUNS, save_json, seed_all  # noqa: E402
 
@@ -73,7 +74,8 @@ def main():
     ap.add_argument("--backbone", default="dte")
     ap.add_argument("--init", default="imagenet", help="imagenet | scratch | path to SSL checkpoint")
     ap.add_argument("--res", type=int, default=224)
-    ap.add_argument("--save_feats", type=int, default=1)
+    ap.add_argument("--save_feats", type=int, default=0)
+    ap.add_argument("--data", default="hk/g5_16")
     a = ap.parse_args()
     seed_all(0)
     torch.backends.cudnn.benchmark = True
@@ -82,27 +84,35 @@ def main():
     if a.init not in ("imagenet", "scratch"):
         print(load_encoder_from_ssl(enc, a.init))
     enc = enc.to(memory_format=torch.channels_last)
-    labels, classes, fold, keep = load_split(16, "five")
-    idx = np.where(keep)[0]
-    arr = cls_arrays(256)[0]
-    f = features(enc, arr, idx, a.res)
-    y = torch.as_tensor(labels[idx], device="cuda")
-    fd = fold[idx]
-    nc = len(classes)
-    res = {"folds": []}
-    for k in range(5):
-        tr, te = torch.as_tensor(fd != k, device="cuda"), torch.as_tensor(fd == k, device="cuda")
-        pk = knn(f[tr], y[tr], f[te], nc)
-        pl = logreg(f[tr], y[tr], f[te], nc)
-        yt = y[te].cpu().numpy()
-        res["folds"].append({
-            "knn_acc": float((pk == y[te]).float().mean()), "knn_f1": f1_score(yt, pk.cpu().numpy(), average="macro"),
-            "lin_acc": float((pl == y[te]).float().mean()), "lin_f1": f1_score(yt, pl.cpu().numpy(), average="macro"),
-            "lin_wf1": f1_score(yt, pl.cpu().numpy(), average="weighted")})
-    for key in res["folds"][0]:
-        v = [r[key] for r in res["folds"]]
-        res[key] = float(np.mean(v))
-        res[key + "_sd"] = float(np.std(v, ddof=1))
+    res = {}
+    first = None
+    for spec in a.data.split(","):
+        ds, split = spec.split("/")
+        arr, labels, fold, classes, info, _ = load_split(ds, split)
+        idx = np.where((labels >= 0) & (fold >= 0))[0]
+        f = features(enc, arr, idx, a.res)
+        y = torch.as_tensor(labels[idx], device="cuda")
+        nc = len(classes)
+        folds = sorted(set(fold[idx].tolist()))
+        r = {"folds": []}
+        for k in folds:
+            tr_i, te_i = train_test(labels[idx], fold[idx], k, info["scheme"])
+            tr, te = torch.as_tensor(tr_i, device="cuda"), torch.as_tensor(te_i, device="cuda")
+            pk = knn(f[tr], y[tr], f[te], nc)
+            pl = logreg(f[tr], y[tr], f[te], nc)
+            yt = y[te].cpu().numpy()
+            r["folds"].append({
+                "knn_acc": float((pk == y[te]).float().mean()), "knn_f1": f1_score(yt, pk.cpu().numpy(), average="macro"),
+                "lin_acc": float((pl == y[te]).float().mean()), "lin_f1": f1_score(yt, pl.cpu().numpy(), average="macro")})
+        for key in r["folds"][0]:
+            v = [q[key] for q in r["folds"]]
+            r[key] = float(np.mean(v))
+            r[key + "_sd"] = float(np.std(v, ddof=1)) if len(v) > 1 else 0.0
+        res[spec] = r
+        print(spec, {k_: round(v_, 4) for k_, v_ in r.items() if k_ != "folds"}, flush=True)
+        if first is None:
+            first = (arr, idx, f, labels)
+    arr, idx, f, labels = first
     # diagnostics
     fc = f - f.mean(0)
     s = torch.linalg.svdvals(fc)
@@ -112,6 +122,7 @@ def main():
     fa, fb = F.normalize(fa, dim=1), F.normalize(fb, dim=1)
     res["alignment"] = float((fa - fb).pow(2).sum(1).mean())
     sub = F.normalize(f, dim=1)[torch.randperm(len(f), device="cuda")[:4000]]
+    res["diag_data"] = a.data.split(",")[0]
     res["uniformity"] = float(torch.log(torch.exp(-2 * torch.cdist(sub, sub).pow(2)).mean()))
     fn = F.normalize(f, dim=1).cpu().numpy()
     res["silhouette"] = float(silhouette_score(fn, labels[idx], metric="cosine", sample_size=5000, random_state=0))
@@ -121,7 +132,7 @@ def main():
     if a.save_feats:
         np.save(os.path.join(out, "feats.npy"), f.cpu().numpy().astype(np.float16))
         np.save(os.path.join(out, "idx.npy"), idx)
-    print(json.dumps({k: v for k, v in res.items() if k != "folds"}, indent=1))
+    print(json.dumps({k: v for k, v in res.items() if not isinstance(v, dict)}, indent=1))
 
 
 if __name__ == "__main__":

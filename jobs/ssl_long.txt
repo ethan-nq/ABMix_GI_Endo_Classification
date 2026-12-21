@@ -1,0 +1,4 @@
+[out=runs/ssl/abmix_e100/final.pth] python ssl/train_ssl.py --name abmix_e100 --method abmix --epochs 100 --samples_per_epoch 64000 --eval_every 10 --save_every 10
+[out=runs/ssl/byol_e100/final.pth] python ssl/train_ssl.py --name byol_e100 --method byol --epochs 100 --samples_per_epoch 64000 --eval_every 10 --save_every 10
+[out=runs/ssl/simclr_e100/final.pth] python ssl/train_ssl.py --name simclr_e100 --method simclr --epochs 100 --samples_per_epoch 64000 --eval_every 10 --save_every 10
+[out=runs/ssl/mocov3_e100/final.pth] python ssl/train_ssl.py --name mocov3_e100 --method mocov3 --epochs 100 --samples_per_epoch 64000 --eval_every 10 --save_every 10

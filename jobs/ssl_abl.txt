@@ -1,0 +1,10 @@
+[out=runs/ssl/abl_nocf/final.pth] python ssl/train_ssl.py --name abl_nocf --method abmix --cross_frame 0 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abl_nogate/final.pth] python ssl/train_ssl.py --name abl_nogate --method abmix --gate_q 0 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abl_noanchor/final.pth] python ssl/train_ssl.py --name abl_noanchor --method abmix --bal_anchor 0 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abl_nopartner/final.pth] python ssl/train_ssl.py --name abl_nopartner --method abmix --balanced 0 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abl_nobal/final.pth] python ssl/train_ssl.py --name abl_nobal --method abmix --bal_anchor 0 --balanced 0 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abl_nomix/final.pth] python ssl/train_ssl.py --name abl_nomix --method abmix --mix none --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abl_ratiofix/final.pth] python ssl/train_ssl.py --name abl_ratiofix --method abmix --ratio fixed --fixed_r 0.5 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abl_gapfix/final.pth] python ssl/train_ssl.py --name abl_gapfix --method abmix --gap_curriculum fixed --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abl_pairvideo/final.pth] python ssl/train_ssl.py --name abl_pairvideo --method abmix --pair video --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/abl_paircluster/final.pth] python ssl/train_ssl.py --name abl_paircluster --method abmix --pair cluster --epochs 20 --samples_per_epoch 64000 --eval_every 5

@@ -144,7 +144,7 @@ class AdaptiveRatio:
     u ~ Beta(alpha, alpha); r0 = min(u, 1-u) in [0, 0.5]; r = min(r0, rho(t)).
     direction='up'   : the cap rho(t) grows from rho_min to rho_max over the first `ramp` fraction
                        of training (easy, near-clean views first; strong two-image mixtures later);
-    direction='down' : the cap shrinks from rho_max to rho_min (reverse schedule, used in the ablation);
+    direction='down' : the cap shrinks from rho_max to rho_min (reverse schedule, used in an ablation);
     direction='fixed': rho(t) = rho_max throughout (plain Beta mixing, no curriculum).
     """
 

@@ -1,0 +1,8 @@
+[out=runs/ssl/abmix/final.pth] python ssl/train_ssl.py --name abmix --method abmix --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/byol/final.pth] python ssl/train_ssl.py --name byol --method byol --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/simsiam/final.pth] python ssl/train_ssl.py --name simsiam --method simsiam --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/simclr/final.pth] python ssl/train_ssl.py --name simclr --method simclr --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/dino/final.pth] python ssl/train_ssl.py --name dino --method dino --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/mocov3/final.pth] python ssl/train_ssl.py --name mocov3 --method mocov3 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/mixup/final.pth] python ssl/train_ssl.py --name mixup --method byol --mix both --ratio beta --balanced 0 --epochs 20 --samples_per_epoch 64000 --eval_every 5
+[out=runs/ssl/intramix/final.pth] python ssl/train_ssl.py --name intramix --method intramix --epochs 20 --samples_per_epoch 64000 --eval_every 5

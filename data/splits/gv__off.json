@@ -1,0 +1,33 @@
+{
+ "classes": [
+  "Accessory tools",
+  "Barrett's esophagus",
+  "Blood in lumen",
+  "Cecum",
+  "Colon diverticula",
+  "Colon polyps",
+  "Colorectal cancer",
+  "Duodenal bulb",
+  "Dyed-lifted-polyps",
+  "Dyed-resection-margins",
+  "Esophagitis",
+  "Gastric polyps",
+  "Gastroesophageal_junction_normal z-line",
+  "Ileocecal valve",
+  "Mucosal inflammation large bowel",
+  "Normal esophagus",
+  "Normal mucosa and vascular pattern in the large bowel",
+  "Normal stomach",
+  "Pylorus",
+  "Resected polyps",
+  "Retroflex rectum",
+  "Small bowel_terminal ileum"
+ ],
+ "scheme": "cv",
+ "note": "official GastroVision split: fold 0 = test, fold 1 = train+validation",
+ "n": 7875,
+ "per_fold": {
+  "1": 6289,
+  "0": 1586
+ }
+}

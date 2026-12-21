@@ -1,0 +1,32 @@
+[out=runs/probe/imagenet/result.json] python eval/probe.py --name pr_imagenet --backbone dte --init imagenet --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abmix/result.json] [req=runs/ssl/abmix/final.pth] python eval/probe.py --name pr_abmix --backbone dte --init ../runs/ssl/abmix/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/byol/result.json] [req=runs/ssl/byol/final.pth] python eval/probe.py --name pr_byol --backbone dte --init ../runs/ssl/byol/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/simsiam/result.json] [req=runs/ssl/simsiam/final.pth] python eval/probe.py --name pr_simsiam --backbone dte --init ../runs/ssl/simsiam/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/simclr/result.json] [req=runs/ssl/simclr/final.pth] python eval/probe.py --name pr_simclr --backbone dte --init ../runs/ssl/simclr/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/dino/result.json] [req=runs/ssl/dino/final.pth] python eval/probe.py --name pr_dino --backbone dte --init ../runs/ssl/dino/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/mocov3/result.json] [req=runs/ssl/mocov3/final.pth] python eval/probe.py --name pr_mocov3 --backbone dte --init ../runs/ssl/mocov3/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/mixup/result.json] [req=runs/ssl/mixup/final.pth] python eval/probe.py --name pr_mixup --backbone dte --init ../runs/ssl/mixup/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/intramix/result.json] [req=runs/ssl/intramix/final.pth] python eval/probe.py --name pr_intramix --backbone dte --init ../runs/ssl/intramix/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_nocf/result.json] [req=runs/ssl/abl_nocf/final.pth] python eval/probe.py --name pr_abl_nocf --backbone dte --init ../runs/ssl/abl_nocf/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_nogate/result.json] [req=runs/ssl/abl_nogate/final.pth] python eval/probe.py --name pr_abl_nogate --backbone dte --init ../runs/ssl/abl_nogate/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_noanchor/result.json] [req=runs/ssl/abl_noanchor/final.pth] python eval/probe.py --name pr_abl_noanchor --backbone dte --init ../runs/ssl/abl_noanchor/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_nopartner/result.json] [req=runs/ssl/abl_nopartner/final.pth] python eval/probe.py --name pr_abl_nopartner --backbone dte --init ../runs/ssl/abl_nopartner/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_nobal/result.json] [req=runs/ssl/abl_nobal/final.pth] python eval/probe.py --name pr_abl_nobal --backbone dte --init ../runs/ssl/abl_nobal/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_nomix/result.json] [req=runs/ssl/abl_nomix/final.pth] python eval/probe.py --name pr_abl_nomix --backbone dte --init ../runs/ssl/abl_nomix/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_ratiofix/result.json] [req=runs/ssl/abl_ratiofix/final.pth] python eval/probe.py --name pr_abl_ratiofix --backbone dte --init ../runs/ssl/abl_ratiofix/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_gapfix/result.json] [req=runs/ssl/abl_gapfix/final.pth] python eval/probe.py --name pr_abl_gapfix --backbone dte --init ../runs/ssl/abl_gapfix/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_pairvideo/result.json] [req=runs/ssl/abl_pairvideo/final.pth] python eval/probe.py --name pr_abl_pairvideo --backbone dte --init ../runs/ssl/abl_pairvideo/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abl_paircluster/result.json] [req=runs/ssl/abl_paircluster/final.pth] python eval/probe.py --name pr_abl_paircluster --backbone dte --init ../runs/ssl/abl_paircluster/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/imagenet_dten/result.json] python eval/probe.py --name pr_imagenet_dten --backbone dte_n --init imagenet --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/byol_dten/result.json] [req=runs/ssl/byol_dten/final.pth] python eval/probe.py --name pr_byol_dten --backbone dte_n --init ../runs/ssl/byol_dten/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abmix_dten/result.json] [req=runs/ssl/abmix_dten/final.pth] python eval/probe.py --name pr_abmix_dten --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/imagenet_r50/result.json] python eval/probe.py --name pr_imagenet_r50 --backbone resnet50 --init imagenet --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/byol_r50/result.json] [req=runs/ssl/byol_r50/final.pth] python eval/probe.py --name pr_byol_r50 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abmix_r50/result.json] [req=runs/ssl/abmix_r50/final.pth] python eval/probe.py --name pr_abmix_r50 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/imagenet_vits/result.json] python eval/probe.py --name pr_imagenet_vits --backbone vits16 --init imagenet --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/byol_vits/result.json] [req=runs/ssl/byol_vits/final.pth] python eval/probe.py --name pr_byol_vits --backbone vits16 --init ../runs/ssl/byol_vits/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/abmix_vits/result.json] [req=runs/ssl/abmix_vits/final.pth] python eval/probe.py --name pr_abmix_vits --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth --data hk/g5_16,kc/vg2,gv/g5,kv2/g5
+[out=runs/probe/byol_kc/result.json] [req=runs/ssl/byol_kc/final.pth] python eval/probe.py --name pr_byol_kc --backbone dte --init ../runs/ssl/byol_kc/final.pth --data kc/vg2
+[out=runs/probe/abmix_kc/result.json] [req=runs/ssl/abmix_kc/final.pth] python eval/probe.py --name pr_abmix_kc --backbone dte --init ../runs/ssl/abmix_kc/final.pth --data kc/vg2
+[out=runs/probe/byol_ucf/result.json] [req=runs/ssl/byol_ucf/final.pth] python eval/probe.py --name pr_byol_ucf --backbone dte --init ../runs/ssl/byol_ucf/final.pth --data ucf/s1
+[out=runs/probe/abmix_ucf/result.json] [req=runs/ssl/abmix_ucf/final.pth] python eval/probe.py --name pr_abmix_ucf --backbone dte --init ../runs/ssl/abmix_ucf/final.pth --data ucf/s1

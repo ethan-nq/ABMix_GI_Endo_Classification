@@ -1,0 +1,135 @@
+[out=runs/cls/hk_g5_16_imagenet_dten_f0/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_dten_f0 --data hk/g5_16 --fold 0 --backbone dte_n --init imagenet
+[out=runs/cls/hk_g5_16_byol_dten_f0/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name hk_g5_16_byol_dten_f0 --data hk/g5_16 --fold 0 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/hk_g5_16_abmix_dten_f0/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_dten_f0 --data hk/g5_16 --fold 0 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/hk_g5_16_imagenet_dten_f1/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_dten_f1 --data hk/g5_16 --fold 1 --backbone dte_n --init imagenet
+[out=runs/cls/hk_g5_16_byol_dten_f1/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name hk_g5_16_byol_dten_f1 --data hk/g5_16 --fold 1 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/hk_g5_16_abmix_dten_f1/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_dten_f1 --data hk/g5_16 --fold 1 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/hk_g5_16_imagenet_dten_f2/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_dten_f2 --data hk/g5_16 --fold 2 --backbone dte_n --init imagenet
+[out=runs/cls/hk_g5_16_byol_dten_f2/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name hk_g5_16_byol_dten_f2 --data hk/g5_16 --fold 2 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/hk_g5_16_abmix_dten_f2/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_dten_f2 --data hk/g5_16 --fold 2 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/hk_g5_16_imagenet_dten_f3/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_dten_f3 --data hk/g5_16 --fold 3 --backbone dte_n --init imagenet
+[out=runs/cls/hk_g5_16_byol_dten_f3/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name hk_g5_16_byol_dten_f3 --data hk/g5_16 --fold 3 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/hk_g5_16_abmix_dten_f3/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_dten_f3 --data hk/g5_16 --fold 3 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/hk_g5_16_imagenet_dten_f4/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_dten_f4 --data hk/g5_16 --fold 4 --backbone dte_n --init imagenet
+[out=runs/cls/hk_g5_16_byol_dten_f4/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name hk_g5_16_byol_dten_f4 --data hk/g5_16 --fold 4 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/hk_g5_16_abmix_dten_f4/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_dten_f4 --data hk/g5_16 --fold 4 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/gv_g5_imagenet_dten_f0/result.json] python ft/train_cls.py --name gv_g5_imagenet_dten_f0 --data gv/g5 --fold 0 --backbone dte_n --init imagenet
+[out=runs/cls/gv_g5_byol_dten_f0/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name gv_g5_byol_dten_f0 --data gv/g5 --fold 0 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/gv_g5_abmix_dten_f0/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name gv_g5_abmix_dten_f0 --data gv/g5 --fold 0 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/gv_g5_imagenet_dten_f1/result.json] python ft/train_cls.py --name gv_g5_imagenet_dten_f1 --data gv/g5 --fold 1 --backbone dte_n --init imagenet
+[out=runs/cls/gv_g5_byol_dten_f1/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name gv_g5_byol_dten_f1 --data gv/g5 --fold 1 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/gv_g5_abmix_dten_f1/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name gv_g5_abmix_dten_f1 --data gv/g5 --fold 1 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/gv_g5_imagenet_dten_f2/result.json] python ft/train_cls.py --name gv_g5_imagenet_dten_f2 --data gv/g5 --fold 2 --backbone dte_n --init imagenet
+[out=runs/cls/gv_g5_byol_dten_f2/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name gv_g5_byol_dten_f2 --data gv/g5 --fold 2 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/gv_g5_abmix_dten_f2/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name gv_g5_abmix_dten_f2 --data gv/g5 --fold 2 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/gv_g5_imagenet_dten_f3/result.json] python ft/train_cls.py --name gv_g5_imagenet_dten_f3 --data gv/g5 --fold 3 --backbone dte_n --init imagenet
+[out=runs/cls/gv_g5_byol_dten_f3/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name gv_g5_byol_dten_f3 --data gv/g5 --fold 3 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/gv_g5_abmix_dten_f3/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name gv_g5_abmix_dten_f3 --data gv/g5 --fold 3 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/gv_g5_imagenet_dten_f4/result.json] python ft/train_cls.py --name gv_g5_imagenet_dten_f4 --data gv/g5 --fold 4 --backbone dte_n --init imagenet
+[out=runs/cls/gv_g5_byol_dten_f4/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name gv_g5_byol_dten_f4 --data gv/g5 --fold 4 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/gv_g5_abmix_dten_f4/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name gv_g5_abmix_dten_f4 --data gv/g5 --fold 4 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/kv2_g5_imagenet_dten_f0/result.json] python ft/train_cls.py --name kv2_g5_imagenet_dten_f0 --data kv2/g5 --fold 0 --backbone dte_n --init imagenet
+[out=runs/cls/kv2_g5_byol_dten_f0/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name kv2_g5_byol_dten_f0 --data kv2/g5 --fold 0 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/kv2_g5_abmix_dten_f0/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name kv2_g5_abmix_dten_f0 --data kv2/g5 --fold 0 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/kv2_g5_imagenet_dten_f1/result.json] python ft/train_cls.py --name kv2_g5_imagenet_dten_f1 --data kv2/g5 --fold 1 --backbone dte_n --init imagenet
+[out=runs/cls/kv2_g5_byol_dten_f1/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name kv2_g5_byol_dten_f1 --data kv2/g5 --fold 1 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/kv2_g5_abmix_dten_f1/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name kv2_g5_abmix_dten_f1 --data kv2/g5 --fold 1 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/kv2_g5_imagenet_dten_f2/result.json] python ft/train_cls.py --name kv2_g5_imagenet_dten_f2 --data kv2/g5 --fold 2 --backbone dte_n --init imagenet
+[out=runs/cls/kv2_g5_byol_dten_f2/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name kv2_g5_byol_dten_f2 --data kv2/g5 --fold 2 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/kv2_g5_abmix_dten_f2/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name kv2_g5_abmix_dten_f2 --data kv2/g5 --fold 2 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/kv2_g5_imagenet_dten_f3/result.json] python ft/train_cls.py --name kv2_g5_imagenet_dten_f3 --data kv2/g5 --fold 3 --backbone dte_n --init imagenet
+[out=runs/cls/kv2_g5_byol_dten_f3/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name kv2_g5_byol_dten_f3 --data kv2/g5 --fold 3 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/kv2_g5_abmix_dten_f3/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name kv2_g5_abmix_dten_f3 --data kv2/g5 --fold 3 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/kv2_g5_imagenet_dten_f4/result.json] python ft/train_cls.py --name kv2_g5_imagenet_dten_f4 --data kv2/g5 --fold 4 --backbone dte_n --init imagenet
+[out=runs/cls/kv2_g5_byol_dten_f4/result.json] [req=runs/ssl/byol_dten/final.pth] python ft/train_cls.py --name kv2_g5_byol_dten_f4 --data kv2/g5 --fold 4 --backbone dte_n --init ../runs/ssl/byol_dten/final.pth
+[out=runs/cls/kv2_g5_abmix_dten_f4/result.json] [req=runs/ssl/abmix_dten/final.pth] python ft/train_cls.py --name kv2_g5_abmix_dten_f4 --data kv2/g5 --fold 4 --backbone dte_n --init ../runs/ssl/abmix_dten/final.pth
+[out=runs/cls/hk_g5_16_imagenet_r50_f0/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_r50_f0 --data hk/g5_16 --fold 0 --backbone resnet50 --init imagenet
+[out=runs/cls/hk_g5_16_byol_r50_f0/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name hk_g5_16_byol_r50_f0 --data hk/g5_16 --fold 0 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/hk_g5_16_abmix_r50_f0/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_r50_f0 --data hk/g5_16 --fold 0 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/hk_g5_16_imagenet_r50_f1/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_r50_f1 --data hk/g5_16 --fold 1 --backbone resnet50 --init imagenet
+[out=runs/cls/hk_g5_16_byol_r50_f1/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name hk_g5_16_byol_r50_f1 --data hk/g5_16 --fold 1 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/hk_g5_16_abmix_r50_f1/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_r50_f1 --data hk/g5_16 --fold 1 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/hk_g5_16_imagenet_r50_f2/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_r50_f2 --data hk/g5_16 --fold 2 --backbone resnet50 --init imagenet
+[out=runs/cls/hk_g5_16_byol_r50_f2/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name hk_g5_16_byol_r50_f2 --data hk/g5_16 --fold 2 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/hk_g5_16_abmix_r50_f2/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_r50_f2 --data hk/g5_16 --fold 2 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/hk_g5_16_imagenet_r50_f3/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_r50_f3 --data hk/g5_16 --fold 3 --backbone resnet50 --init imagenet
+[out=runs/cls/hk_g5_16_byol_r50_f3/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name hk_g5_16_byol_r50_f3 --data hk/g5_16 --fold 3 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/hk_g5_16_abmix_r50_f3/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_r50_f3 --data hk/g5_16 --fold 3 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/hk_g5_16_imagenet_r50_f4/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_r50_f4 --data hk/g5_16 --fold 4 --backbone resnet50 --init imagenet
+[out=runs/cls/hk_g5_16_byol_r50_f4/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name hk_g5_16_byol_r50_f4 --data hk/g5_16 --fold 4 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/hk_g5_16_abmix_r50_f4/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_r50_f4 --data hk/g5_16 --fold 4 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/gv_g5_imagenet_r50_f0/result.json] python ft/train_cls.py --name gv_g5_imagenet_r50_f0 --data gv/g5 --fold 0 --backbone resnet50 --init imagenet
+[out=runs/cls/gv_g5_byol_r50_f0/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name gv_g5_byol_r50_f0 --data gv/g5 --fold 0 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/gv_g5_abmix_r50_f0/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name gv_g5_abmix_r50_f0 --data gv/g5 --fold 0 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/gv_g5_imagenet_r50_f1/result.json] python ft/train_cls.py --name gv_g5_imagenet_r50_f1 --data gv/g5 --fold 1 --backbone resnet50 --init imagenet
+[out=runs/cls/gv_g5_byol_r50_f1/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name gv_g5_byol_r50_f1 --data gv/g5 --fold 1 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/gv_g5_abmix_r50_f1/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name gv_g5_abmix_r50_f1 --data gv/g5 --fold 1 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/gv_g5_imagenet_r50_f2/result.json] python ft/train_cls.py --name gv_g5_imagenet_r50_f2 --data gv/g5 --fold 2 --backbone resnet50 --init imagenet
+[out=runs/cls/gv_g5_byol_r50_f2/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name gv_g5_byol_r50_f2 --data gv/g5 --fold 2 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/gv_g5_abmix_r50_f2/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name gv_g5_abmix_r50_f2 --data gv/g5 --fold 2 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/gv_g5_imagenet_r50_f3/result.json] python ft/train_cls.py --name gv_g5_imagenet_r50_f3 --data gv/g5 --fold 3 --backbone resnet50 --init imagenet
+[out=runs/cls/gv_g5_byol_r50_f3/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name gv_g5_byol_r50_f3 --data gv/g5 --fold 3 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/gv_g5_abmix_r50_f3/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name gv_g5_abmix_r50_f3 --data gv/g5 --fold 3 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/gv_g5_imagenet_r50_f4/result.json] python ft/train_cls.py --name gv_g5_imagenet_r50_f4 --data gv/g5 --fold 4 --backbone resnet50 --init imagenet
+[out=runs/cls/gv_g5_byol_r50_f4/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name gv_g5_byol_r50_f4 --data gv/g5 --fold 4 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/gv_g5_abmix_r50_f4/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name gv_g5_abmix_r50_f4 --data gv/g5 --fold 4 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/kv2_g5_imagenet_r50_f0/result.json] python ft/train_cls.py --name kv2_g5_imagenet_r50_f0 --data kv2/g5 --fold 0 --backbone resnet50 --init imagenet
+[out=runs/cls/kv2_g5_byol_r50_f0/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name kv2_g5_byol_r50_f0 --data kv2/g5 --fold 0 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/kv2_g5_abmix_r50_f0/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name kv2_g5_abmix_r50_f0 --data kv2/g5 --fold 0 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/kv2_g5_imagenet_r50_f1/result.json] python ft/train_cls.py --name kv2_g5_imagenet_r50_f1 --data kv2/g5 --fold 1 --backbone resnet50 --init imagenet
+[out=runs/cls/kv2_g5_byol_r50_f1/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name kv2_g5_byol_r50_f1 --data kv2/g5 --fold 1 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/kv2_g5_abmix_r50_f1/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name kv2_g5_abmix_r50_f1 --data kv2/g5 --fold 1 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/kv2_g5_imagenet_r50_f2/result.json] python ft/train_cls.py --name kv2_g5_imagenet_r50_f2 --data kv2/g5 --fold 2 --backbone resnet50 --init imagenet
+[out=runs/cls/kv2_g5_byol_r50_f2/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name kv2_g5_byol_r50_f2 --data kv2/g5 --fold 2 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/kv2_g5_abmix_r50_f2/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name kv2_g5_abmix_r50_f2 --data kv2/g5 --fold 2 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/kv2_g5_imagenet_r50_f3/result.json] python ft/train_cls.py --name kv2_g5_imagenet_r50_f3 --data kv2/g5 --fold 3 --backbone resnet50 --init imagenet
+[out=runs/cls/kv2_g5_byol_r50_f3/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name kv2_g5_byol_r50_f3 --data kv2/g5 --fold 3 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/kv2_g5_abmix_r50_f3/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name kv2_g5_abmix_r50_f3 --data kv2/g5 --fold 3 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/kv2_g5_imagenet_r50_f4/result.json] python ft/train_cls.py --name kv2_g5_imagenet_r50_f4 --data kv2/g5 --fold 4 --backbone resnet50 --init imagenet
+[out=runs/cls/kv2_g5_byol_r50_f4/result.json] [req=runs/ssl/byol_r50/final.pth] python ft/train_cls.py --name kv2_g5_byol_r50_f4 --data kv2/g5 --fold 4 --backbone resnet50 --init ../runs/ssl/byol_r50/final.pth
+[out=runs/cls/kv2_g5_abmix_r50_f4/result.json] [req=runs/ssl/abmix_r50/final.pth] python ft/train_cls.py --name kv2_g5_abmix_r50_f4 --data kv2/g5 --fold 4 --backbone resnet50 --init ../runs/ssl/abmix_r50/final.pth
+[out=runs/cls/hk_g5_16_imagenet_vits_f0/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_vits_f0 --data hk/g5_16 --fold 0 --backbone vits16 --init imagenet
+[out=runs/cls/hk_g5_16_byol_vits_f0/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name hk_g5_16_byol_vits_f0 --data hk/g5_16 --fold 0 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/hk_g5_16_abmix_vits_f0/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_vits_f0 --data hk/g5_16 --fold 0 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/hk_g5_16_imagenet_vits_f1/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_vits_f1 --data hk/g5_16 --fold 1 --backbone vits16 --init imagenet
+[out=runs/cls/hk_g5_16_byol_vits_f1/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name hk_g5_16_byol_vits_f1 --data hk/g5_16 --fold 1 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/hk_g5_16_abmix_vits_f1/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_vits_f1 --data hk/g5_16 --fold 1 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/hk_g5_16_imagenet_vits_f2/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_vits_f2 --data hk/g5_16 --fold 2 --backbone vits16 --init imagenet
+[out=runs/cls/hk_g5_16_byol_vits_f2/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name hk_g5_16_byol_vits_f2 --data hk/g5_16 --fold 2 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/hk_g5_16_abmix_vits_f2/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_vits_f2 --data hk/g5_16 --fold 2 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/hk_g5_16_imagenet_vits_f3/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_vits_f3 --data hk/g5_16 --fold 3 --backbone vits16 --init imagenet
+[out=runs/cls/hk_g5_16_byol_vits_f3/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name hk_g5_16_byol_vits_f3 --data hk/g5_16 --fold 3 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/hk_g5_16_abmix_vits_f3/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_vits_f3 --data hk/g5_16 --fold 3 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/hk_g5_16_imagenet_vits_f4/result.json] python ft/train_cls.py --name hk_g5_16_imagenet_vits_f4 --data hk/g5_16 --fold 4 --backbone vits16 --init imagenet
+[out=runs/cls/hk_g5_16_byol_vits_f4/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name hk_g5_16_byol_vits_f4 --data hk/g5_16 --fold 4 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/hk_g5_16_abmix_vits_f4/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name hk_g5_16_abmix_vits_f4 --data hk/g5_16 --fold 4 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/gv_g5_imagenet_vits_f0/result.json] python ft/train_cls.py --name gv_g5_imagenet_vits_f0 --data gv/g5 --fold 0 --backbone vits16 --init imagenet
+[out=runs/cls/gv_g5_byol_vits_f0/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name gv_g5_byol_vits_f0 --data gv/g5 --fold 0 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/gv_g5_abmix_vits_f0/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name gv_g5_abmix_vits_f0 --data gv/g5 --fold 0 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/gv_g5_imagenet_vits_f1/result.json] python ft/train_cls.py --name gv_g5_imagenet_vits_f1 --data gv/g5 --fold 1 --backbone vits16 --init imagenet
+[out=runs/cls/gv_g5_byol_vits_f1/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name gv_g5_byol_vits_f1 --data gv/g5 --fold 1 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/gv_g5_abmix_vits_f1/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name gv_g5_abmix_vits_f1 --data gv/g5 --fold 1 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/gv_g5_imagenet_vits_f2/result.json] python ft/train_cls.py --name gv_g5_imagenet_vits_f2 --data gv/g5 --fold 2 --backbone vits16 --init imagenet
+[out=runs/cls/gv_g5_byol_vits_f2/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name gv_g5_byol_vits_f2 --data gv/g5 --fold 2 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/gv_g5_abmix_vits_f2/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name gv_g5_abmix_vits_f2 --data gv/g5 --fold 2 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/gv_g5_imagenet_vits_f3/result.json] python ft/train_cls.py --name gv_g5_imagenet_vits_f3 --data gv/g5 --fold 3 --backbone vits16 --init imagenet
+[out=runs/cls/gv_g5_byol_vits_f3/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name gv_g5_byol_vits_f3 --data gv/g5 --fold 3 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/gv_g5_abmix_vits_f3/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name gv_g5_abmix_vits_f3 --data gv/g5 --fold 3 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/gv_g5_imagenet_vits_f4/result.json] python ft/train_cls.py --name gv_g5_imagenet_vits_f4 --data gv/g5 --fold 4 --backbone vits16 --init imagenet
+[out=runs/cls/gv_g5_byol_vits_f4/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name gv_g5_byol_vits_f4 --data gv/g5 --fold 4 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/gv_g5_abmix_vits_f4/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name gv_g5_abmix_vits_f4 --data gv/g5 --fold 4 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/kv2_g5_imagenet_vits_f0/result.json] python ft/train_cls.py --name kv2_g5_imagenet_vits_f0 --data kv2/g5 --fold 0 --backbone vits16 --init imagenet
+[out=runs/cls/kv2_g5_byol_vits_f0/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name kv2_g5_byol_vits_f0 --data kv2/g5 --fold 0 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/kv2_g5_abmix_vits_f0/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name kv2_g5_abmix_vits_f0 --data kv2/g5 --fold 0 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/kv2_g5_imagenet_vits_f1/result.json] python ft/train_cls.py --name kv2_g5_imagenet_vits_f1 --data kv2/g5 --fold 1 --backbone vits16 --init imagenet
+[out=runs/cls/kv2_g5_byol_vits_f1/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name kv2_g5_byol_vits_f1 --data kv2/g5 --fold 1 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/kv2_g5_abmix_vits_f1/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name kv2_g5_abmix_vits_f1 --data kv2/g5 --fold 1 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/kv2_g5_imagenet_vits_f2/result.json] python ft/train_cls.py --name kv2_g5_imagenet_vits_f2 --data kv2/g5 --fold 2 --backbone vits16 --init imagenet
+[out=runs/cls/kv2_g5_byol_vits_f2/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name kv2_g5_byol_vits_f2 --data kv2/g5 --fold 2 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/kv2_g5_abmix_vits_f2/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name kv2_g5_abmix_vits_f2 --data kv2/g5 --fold 2 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/kv2_g5_imagenet_vits_f3/result.json] python ft/train_cls.py --name kv2_g5_imagenet_vits_f3 --data kv2/g5 --fold 3 --backbone vits16 --init imagenet
+[out=runs/cls/kv2_g5_byol_vits_f3/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name kv2_g5_byol_vits_f3 --data kv2/g5 --fold 3 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/kv2_g5_abmix_vits_f3/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name kv2_g5_abmix_vits_f3 --data kv2/g5 --fold 3 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
+[out=runs/cls/kv2_g5_imagenet_vits_f4/result.json] python ft/train_cls.py --name kv2_g5_imagenet_vits_f4 --data kv2/g5 --fold 4 --backbone vits16 --init imagenet
+[out=runs/cls/kv2_g5_byol_vits_f4/result.json] [req=runs/ssl/byol_vits/final.pth] python ft/train_cls.py --name kv2_g5_byol_vits_f4 --data kv2/g5 --fold 4 --backbone vits16 --init ../runs/ssl/byol_vits/final.pth
+[out=runs/cls/kv2_g5_abmix_vits_f4/result.json] [req=runs/ssl/abmix_vits/final.pth] python ft/train_cls.py --name kv2_g5_abmix_vits_f4 --data kv2/g5 --fold 4 --backbone vits16 --init ../runs/ssl/abmix_vits/final.pth
