@@ -26,9 +26,9 @@ DATA = [("hk_g5_16", 5, "HyperKvasir"), ("kc_vg2", 2, "Kvasir-Capsule"), ("gv_g5
 PROBE_KEY = {"hk_g5_16": "hk/g5_16", "kc_vg2": "kc/vg2", "gv_g5": "gv/g5", "kv2_g5": "kv2/g5"}
 SSL_ROWS = [("imagenet", "ImageNet (no SSL)"), ("simclr", "SimCLR"), ("mocov3", "MoCo v3"), ("byol", "BYOL"),
             ("simsiam", "SimSiam"), ("dino", "DINO"), ("intramix", "Intra-image Mixup"),
-            ("mixup", "Inter-image Mixup"), ("abmix", r"\method{} (ours)")]
+            ("mixup", "Inter-image Mixup"), ("abmix", r"\method{}")]
 FT_ROWS = [r for r in SSL_ROWS if r[0] not in ("simsiam", "intramix")]  # fine-tuned objectives
-LONG_ROWS = [("simclr", "SimCLR"), ("mocov3", "MoCo v3"), ("byol", "BYOL"), ("abmix", r"\method{} (ours)")]
+LONG_ROWS = [("simclr", "SimCLR"), ("mocov3", "MoCo v3"), ("byol", "BYOL"), ("abmix", r"\method{}")]
 SUP_ROWS = [("resnet50", "ResNet-50"), ("convnextv2t", "ConvNeXt V2-T"), ("effv2s", "EfficientNetV2-S"),
             ("swint", "Swin-T"), ("maxvitt", "MaxViT-T"), ("deit3s", "DeiT III-S"), ("fastvit", "FastViT-SA12")]
 ABL_ROWS = [("abmix", r"\method{} (full)"), ("abl_nocf", "w/o temporal pairs"), ("abl_nogate", "w/o semantic gate"),
@@ -331,9 +331,9 @@ def table_sup():
     b = bench()["models"]
     ent = [(s, n, s, b.get(s)) for s, n in SUP_ROWS]
     ent += [("imagenet", "DTE, ImageNet", "enc_dte_v2", b.get("enc_dte_v2")),
-            ("abmix_e100", r"DTE, \method{} (ours)", "enc_dte_v2", b.get("enc_dte_v2")),
+            ("abmix_e100", r"DTE, \method{}", "enc_dte_v2", b.get("enc_dte_v2")),
             ("imagenet_dten", "DTE-N, ImageNet", "enc_dte_n", b.get("enc_dte_n")),
-            ("abmix_dten_kd_e100", r"DTE-N, \methodS{} (ours)", "enc_dte_n", b.get("enc_dte_n"))]
+            ("abmix_dten_kd_e100", r"DTE-N, \methodS{}", "enc_dte_n", b.get("enc_dte_n"))]
     cells = [[ms(runs(ds, tag, nf), "macro_f1") for ds, nf, _ in DATA] for tag, _, _, _ in ent]
     mk = [marks([c[j] for c in cells]) for j in range(len(DATA))]
     means = [(float(np.mean([x[0] for x in c])), 0.0) if all(c) else None for c in cells]
